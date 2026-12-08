@@ -50,9 +50,10 @@ DEFAULT_FROM = date(2019, 5, 1)
 
 # 会議録検索システム（VOICES）。他の自治体で使うときは、ここと
 # pipeline/fetch/voices.py の BASE を書き換える。
-VOICES_TOP = "http://iasb-sv.town.onga.lg.jp/voices/index.asp"
+# 2026年12月に町のサーバー（iasb-sv.town.onga.lg.jp）から移った。
+VOICES_TOP = "https://onga.gijiroku.com/gikai/index.html"
 VOICES_BODY = (
-    "http://iasb-sv.town.onga.lg.jp/voices/cgi/voiweb.exe"
+    "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe"
     "?ACT=203&FINO={fino}&HATSUGENMODE=1&HYOUJIMODE=0&STYLE=0"
 )
 
@@ -188,7 +189,7 @@ def css_version(path: str) -> str:
 # 原典（会議録検索システム・町公式HP）へのリンクは新しいタブで開く（2026-10-19）。
 # 原文を確かめた後、読んでいたページに戻りやすくするため。
 _SOURCE_LINK_RE = re.compile(
-    r'<a ((?:class="[^"]*" )?)href="((?:https?://iasb-sv\.town\.onga\.lg\.jp|https://www\.town\.onga\.lg\.jp)[^"]*)"'
+    r'<a ((?:class="[^"]*" )?)href="((?:https://onga\.gijiroku\.com|https://www\.town\.onga\.lg\.jp)[^"]*)"'
 )
 
 

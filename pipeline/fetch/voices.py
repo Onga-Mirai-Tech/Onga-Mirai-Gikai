@@ -25,7 +25,9 @@ from pathlib import Path
 from pipeline.common.http import Fetcher, FetchError, decode_cp932
 from pipeline.common.state import JST, State
 
-BASE = "http://iasb-sv.town.onga.lg.jp/voices/cgi/"
+# 2026年12月、町のサーバー（http://iasb-sv.town.onga.lg.jp/voices/）から
+# 外部の会議録サービスに移った。URLの規則・FINO・本文は移転前と同じ（2026-12-09 に実物で確認）。
+BASE = "https://onga.gijiroku.com/gikai/voices/cgi/"
 LIST_URL = BASE + "voiweb.exe?ACT=100&KENSAKU=0&SORT=0&KTYP=0,1,2,3&KGTP={kgtp}&YEAR={year}"
 BODY_URL = BASE + "voiweb.exe?ACT=203&FINO={fino}&HATSUGENMODE=1&HYOUJIMODE=0&STYLE=0"
 

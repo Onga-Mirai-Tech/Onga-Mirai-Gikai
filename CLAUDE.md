@@ -13,7 +13,8 @@
 - 名称: **みらい議会＠遠賀町**。本家の Fork ガイドライン（`みらい議会＠地域名` の形式）に従う。
 - 参考: みらい議会（福岡県版）`https://github.com/bakumon1107/mirai-gikai-fukuoka-pref`
   - **見た目・言葉づかいの参考のみ。コードは流用しない**（AGPL-3.0 のため）。
-- データ源: 遠賀町議会 会議録検索システム（VOICES）`http://iasb-sv.town.onga.lg.jp/voices/index.asp`
+- データ源: 遠賀町議会 会議録検索システム（VOICES）`https://onga.gijiroku.com/`
+  （2026年12月に町のサーバー `http://iasb-sv.town.onga.lg.jp/voices/` から移った）
 
 ## アーキテクチャ（プランB：静的サイト）
 

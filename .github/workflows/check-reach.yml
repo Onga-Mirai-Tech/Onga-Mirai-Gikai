@@ -21,7 +21,7 @@ jobs:
       - name: 町のサーバーへ接続できるか
         run: |
           ok=0
-          for target in "iasb-sv.town.onga.lg.jp 80 会議録検索システム" \
+          for target in "onga.gijiroku.com 443 会議録検索システム" \
                         "www.town.onga.lg.jp 443 町公式HP"; do
             set -- $target
             if timeout 15 bash -c "</dev/tcp/$1/$2" 2>/dev/null; then

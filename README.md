@@ -155,5 +155,5 @@ python -m unittest discover -s pipeline/tests -t .
 
 ## データの出典
 
-- 遠賀町議会 会議録検索システム（VOICES） http://iasb-sv.town.onga.lg.jp/voices/index.asp
+- 遠賀町議会 会議録検索システム（VOICES） https://onga.gijiroku.com/
 - 遠賀町公式ホームページ 一般質問通告書、審議案件・結果
