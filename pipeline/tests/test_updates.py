@@ -40,7 +40,22 @@ class TestUpdates(unittest.TestCase):
         page = FG.strip_marks(S.render_updates(site))
         for e in DATA["entries"]:
             self.assertIn(e["title"], page)
-        self.assertIn('href="updates/"', S.render_index(site))
+
+    def test_top_shows_the_latest_two(self):
+        top = FG.strip_marks(S.render_index(make_site(updates=U.load())))
+        news = top[top.index('class="news"'):top.index("</section>")]
+        latest = U.load()
+        self.assertEqual(news.count("<li>"), 2)
+        for e in latest[:2]:
+            self.assertIn(e["title"], news)
+        self.assertNotIn(latest[2]["title"], news)
+
+    def test_menu_has_the_same_links_as_the_footer(self):
+        page = S.render_updates(make_site(updates=U.load()))
+        navs = [re.findall(r'href="([^"]+)"', n) for n in re.findall(r"<nav .*?</nav>", page, re.S)]
+        self.assertEqual(len(navs), 2)
+        self.assertEqual(navs[0], navs[1])
+        self.assertIn("../updates/", navs[0])
 
 
 if __name__ == "__main__":

@@ -211,6 +211,7 @@ def open_sources_in_new_tab(html_text: str) -> str:
 # ふりがなの表示・非表示を切り替える。<head> で読み、表示が切り替わる前の
 # ちらつきを防ぐ（本文を描く前に <html> に印を付ける）。
 FURIGANA_JS = Path(__file__).resolve().parents[2] / "site" / "assets" / "furigana.js"
+MENU_JS = FURIGANA_JS.with_name("menu.js")
 
 
 def page(site: Site, *, title: str, body: str, depth: int, description: str = "",
@@ -218,6 +219,7 @@ def page(site: Site, *, title: str, body: str, depth: int, description: str = ""
     root = "../" * depth or "./"
     v = css_version(str(CSS_SOURCE))
     fv = css_version(str(FURIGANA_JS))
+    mv = css_version(str(MENU_JS))
     # 「まちの計画」だけは、原典が会議録ではなく町の資料なので、断りの文言を合わせる
     notice_body, footer_body, town_link = TOP_NOTICE_BODY, FOOTER_BODY, ""
     if town_sources:
@@ -226,6 +228,16 @@ def page(site: Site, *, title: str, body: str, depth: int, description: str = ""
             "（遠賀町議会 会議録検索システム）", "（遠賀町の公開資料、遠賀町議会 会議録検索システム）")
         town_link = f'　<a href="{TOWN_PLAN_URL}">遠賀町公式ホームページ</a><span class="ext">（外部サイト）</span>'
     plan_nav = f'<a href="{root}plan/">まちの計画</a>\n    ' if site.plan else ""
+    # ヘッダーのメニューとフッターで同じものを使う。片方だけ直し忘れることがないように。
+    nav_links = f"""<a href="{root}">トップ</a>
+    <a href="{root}meetings/">会議一覧</a>
+    <a href="{root}members/">議員の発言</a>
+    {plan_nav}<a href="{root}search/">ことばで検索</a>
+    <a href="{root}about/">このサイトについて</a>
+    <a href="{root}updates/">更新履歴</a>
+    <a href="{root}terms/">利用規約</a>
+    <a href="{root}privacy/">プライバシーポリシー</a>
+    <a href="{SOURCE_URL}">ソースコード（GitHub）</a>"""
     out = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -252,6 +264,12 @@ def page(site: Site, *, title: str, body: str, depth: int, description: str = ""
   <a class="logo" href="{root}">{LOGO_SVG}<span><span class="n">{SITE_NAME}</span></span></a>
   <span class="badge-unofficial">非公式</span>
   <button id="furigana-toggle" class="furigana-toggle" type="button" aria-pressed="false" hidden>ふりがな</button>
+  <details class="menu" id="site-menu">
+    <summary><span class="bars" aria-hidden="true"></span><span class="label">メニュー</span></summary>
+    <nav aria-label="メニュー">
+    {nav_links}
+    </nav>
+  </details>
 </div></header>
 <div class="top-notice" role="note"><div class="inner">
   <b>{TOP_NOTICE_HEAD}</b>{notice_body}<a href="{root}about/">このサイトについて</a>
@@ -264,19 +282,12 @@ def page(site: Site, *, title: str, body: str, depth: int, description: str = ""
   <p class="notice party"><b>{FOOTER_PARTY_HEAD}</b>{FOOTER_PARTY_BODY}</p>
   <p class="foot-contact"><b>誤りのご指摘・修正のご依頼</b>{contact_links()}</p>
   <nav class="foot-nav" aria-label="サイト内の案内">
-    <a href="{root}">トップ</a>
-    <a href="{root}meetings/">会議一覧</a>
-    <a href="{root}members/">議員の発言</a>
-    {plan_nav}<a href="{root}search/">ことばで検索</a>
-    <a href="{root}about/">このサイトについて</a>
-    <a href="{root}updates/">更新履歴</a>
-    <a href="{root}terms/">利用規約</a>
-    <a href="{root}privacy/">プライバシーポリシー</a>
-    <a href="{SOURCE_URL}">ソースコード（GitHub）</a>
+    {nav_links}
   </nav>
   <p class="foot-source">出典：<a href="{VOICES_TOP}">遠賀町議会 会議録検索システム</a><span class="ext">（外部サイト）</span>{town_link}</p>
   <p class="oss">{FOOTER_OSS}</p>
 </div></footer>
+<script src="{root}assets/menu.js?v={mv}"></script>
 </body>
 </html>
 """
@@ -722,6 +733,7 @@ def render_index(site: Site) -> str:
         f'<p class="lead">{esc_text(coverage_label(site))}からの会議録を、読みやすく並べ直しています。'
         f"いま載せているのは{len(site.meetings)}会議です。"
         "それより前の会議録は、遠賀町議会の会議録検索システムでご覧になれます。</p>"
+        + latest_updates(site) +
         '<h2>さがす</h2><div class="chips">'
         '<a class="chip" href="meetings/">定例会・臨時会</a>'
         '<a class="chip" href="members/">議員の発言</a>'
@@ -731,11 +743,25 @@ def render_index(site: Site) -> str:
         "</div>"
         + latest_card
         + (f'<h2>最近の一般質問</h2><div class="stack">{q_cards}</div>' if q_cards else "")
-        + (f'<h2>サイトの更新</h2>{update_list(site.updates[:3], "")}'
-           '<p class="more"><a href="updates/">更新履歴をすべて見る</a></p>' if site.updates else "")
     )
     return page(site, title="トップ", body=body, depth=0,
                 description="遠賀町議会の会議録を、議事の流れと誰が何を言ったかが分かる形で並べ直した個人運営の非公式サイトです。")
+
+
+def latest_updates(site: Site) -> str:
+    """トップの上のほうに、最新とその一つ前の更新をいつも出す。
+
+    会議の内容より目立たないよう、日付と題名だけにする。説明は更新履歴のページで読める。
+    """
+    if not site.updates:
+        return ""
+    rows = "".join(
+        f'<li><time datetime="{e["on"]}">{month_label(e["on"])}</time>'
+        f'<a href="{e.get("href") or "updates/"}">{esc_text(e["title"])}</a></li>'
+        for e in site.updates[:2]
+    )
+    return ('<section class="news" aria-labelledby="news"><p class="head"><b id="news">サイトの更新</b>'
+            f'<a href="updates/">すべて見る</a></p><ul>{rows}</ul></section>')
 
 
 def update_list(entries: list[dict], root: str) -> str:
