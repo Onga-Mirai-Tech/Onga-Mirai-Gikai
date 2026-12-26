@@ -32,6 +32,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from pipeline.build import furigana as FG
+from pipeline.build import plan_map as PM
 from pipeline.build import updates as U
 from pipeline.common.http import decode_cp932
 from pipeline.fetch.voices import unid_to_date
@@ -173,6 +174,8 @@ class Site:
     furigana: FG.Furigana | None = None
     # 「まちの計画」の説明文。原典との照合を通っていなければ None（ページもリンクも出さない）
     plan: dict | None = None
+    # 都市計画のページの地図（masters/plan_map.json）
+    plan_map: dict | None = None
     # 更新履歴（新しい順）
     updates: list[dict] | tuple = ()
 
@@ -1134,7 +1137,7 @@ def render_plan_top(site: Site) -> str:
     body += (
         "<h2>くわしく見る</h2>"
         '<a class="card" href="toshi/"><span class="t">都市計画</span>'
-        '<span class="s">都市計画マスタープラン、遠賀川駅南のまちづくり、地区計画、用途地域など</span></a>'
+        '<span class="s">用途地域などの地図、都市計画マスタープラン、遠賀川駅南のまちづくり、地区計画、用途地域など</span></a>'
     )
     return page(site, title="まちの計画", body=body, depth=1, town_sources=True,
                 description="遠賀町の総合計画を、防災・子育て・福祉・産業などの分野ごとにAIで要約し、原典へのリンクを付けた、非公式のページです。")
@@ -1178,6 +1181,33 @@ def render_plan_field(site: Site, field: dict, texts: list[str]) -> str:
                 description=f'遠賀町の総合計画のうち「{field["name"]}」の課題と取り組みを、町の公開資料からAIで要約した、非公式のページです。')
 
 
+def plan_map_section(site: Site) -> str:
+    """地図。国の公開データから作る。町の図は使わない。"""
+    m, p = site.plan_map, site.plan
+    if not m:
+        return ""
+    gaps = "".join(
+        f"<li>{esc_text(name)}の地区計画は、町の計画書では{esc_text(town)}ですが、このデータの範囲を測ると"
+        f"約{ha}ヘクタールになり、合っていません。</li>" for name, town, ha in PM.area_gaps(m, p["districts"]))
+    return (
+        '<h2 id="map">地図で見る</h2>'
+        '<div class="referral"><b>おおよその位置を示す参考図です。土地ごとの確認には使えません。</b><br>'
+        "実際に決められている範囲と違うことがあります。正確な内容は、必ず町の窓口（都市計画課 都市計画係）でご確認ください。</div>"
+        + PM.render(m, esc)
+        + f'<p class="map-src">出典：<a href="{m["source"]}" target="_blank" rel="noopener">'
+        "「国土数値情報（都市計画決定情報データ）」（国土交通省）</a>をもとに当サイトが作成</p>"
+        '<div class="prose"><ul>'
+        "<li>色は種類を見分けるためのもので、良し悪しを表すものではありません。</li>"
+        "<li>色のない所は、このデータに用途地域が入っていない所です。</li>"
+        "<li>2024年度版のデータです。遠賀町の分がいつの時点のものかは、国土交通省の一覧に書かれていません。</li>"
+        "<li>道路と公園は、データに入っているものだけです。整備が済んでいるかどうかは、データからは分かりません。</li>"
+        f"{gaps}"
+        "<li>駅、国道、運動公園の文字は目印です。町の都市計画マスタープランの図を見て、おおよその位置に置きました。</li>"
+        "</ul></div>"
+        '<h3 class="sub">地図に出てくる地域の種類</h3>' + plan_box(site, p["zones"])
+    )
+
+
 def render_plan_toshi(site: Site) -> str:
     """都市計画。町の計画の要点と、議会での扱いを1ページで読めるようにする。
 
@@ -1186,7 +1216,7 @@ def render_plan_toshi(site: Site) -> str:
     """
     depth = 2
     p = site.plan
-    nav = [("glance", "ひと目でわかる"), ("goals", "8つの目標"), ("relations", "計画どうしの関係"),
+    nav = [("glance", "ひと目でわかる"), *([("map", "地図で見る")] if site.plan_map else []), ("goals", "8つの目標"), ("relations", "計画どうしの関係"),
            ("north", "遠賀北地域"), ("south", "遠賀南地域"), ("ekiminami", "遠賀川駅南"),
            ("districts", "地区計画"), ("ricchi", "誘導する区域"), ("council", "議会での質問と議案"),
            ("words", "ことばの説明"), ("ask", "土地のことを調べるには")]
@@ -1242,6 +1272,7 @@ def render_plan_toshi(site: Site) -> str:
         + '<nav class="chips toc" aria-label="このページの内容">'
         + "".join(f'<a class="chip" href="#{i}">{esc_text(label)}</a>' for i, label in nav) + "</nav>"
         + '<h2 id="glance">ひと目でわかる遠賀町の都市計画</h2>' + plan_box(site, p["glance"])
+        + plan_map_section(site)
         + '<h2 id="goals">まちづくりの8つの目標</h2>'
         + f'<div class="ai"><p class="tag">AI要約</p><p>{esc_text(p["goals"]["text"])}</p><ol class="goals">'
         + "".join(f"<li>{esc_text(x)}</li>" for x in p["goals"]["items"])
@@ -1272,6 +1303,8 @@ def render_plan_toshi(site: Site) -> str:
         + '<div style="height:10px"></div>' + plan_box(site, p["ask"])
         + '<h2>使った資料</h2><div class="prose"><ul>'
         + "".join(f'<li><a href="{html.escape(x["url"])}">{esc_text(x["label"])}</a></li>' for x in p["sources"].values())
+        + (f'<li><a href="{site.plan_map["source"]}" target="_blank" rel="noopener">国土数値情報 都市計画決定情報データ 2024年度版（国土交通省）</a></li>'
+           if site.plan_map else "")
         + f'</ul><p>町の資料の一覧は<a href="{TOWN_PLAN_URL}">遠賀町公式ホームページの都市計画のページ</a>にあります。</p></div>'
     )
     return page(site, title="都市計画｜まちの計画", body=body, depth=depth, town_sources=True,
@@ -1487,6 +1520,9 @@ def render_about(site: Site) -> str:
            '<span class="t">都市計画（遠賀町公式ホームページ）</span>'
            '<span class="s">まちの計画のページで使っている資料。資料ごとのリンクはそのページにあります</span></a>'
            if site.plan else "")
+        + (f'<a class="card" href="{site.plan_map["source"]}" target="_blank" rel="noopener">'
+           '<span class="t">国土数値情報 都市計画決定情報データ（国土交通省）</span>'
+           '<span class="s">都市計画のページの地図のもとになっているデータ</span></a>' if site.plan and site.plan_map else "")
         +         "</div>"
     )
     return page(site, title="このサイトについて", body=body, depth=depth,
@@ -1804,6 +1840,7 @@ def build(root: Path, out: Path, since: date, limit_meetings: int | None) -> Sit
                 slugs=overrides.get("slugs", {}), member_bills=dict(member_bills),
                 current_members=current_members, summaries=summaries, kekka=kekka,
                 furigana=furigana, plan=load_plan(root),
+                plan_map=PM.load(root / "masters" / "plan_map.json"),
                 updates=U.load(root / "masters" / "updates.json"))
 
 

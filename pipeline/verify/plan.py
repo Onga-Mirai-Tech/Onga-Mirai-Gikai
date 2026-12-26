@@ -50,7 +50,7 @@ def is_verified(plan: dict, stamp: Path = STAMP) -> bool:
 
 def iter_items(plan: dict):
     """（場所の名前, 文, 原典, seen）を順に出す。"""
-    for key in ("glance", "districts", "ricchi", "ask", "words"):
+    for key in ("glance", "districts", "ricchi", "ask", "words", "zones"):
         for x in plan[key]:
             yield f'{key}/{x["head"]}', x["text"] + " " + x.get("area", ""), x.get("src"), x.get("seen", False)
     t = plan["town_plan"]
