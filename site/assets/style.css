@@ -355,3 +355,48 @@ h2::after { content: ""; flex: 1; height: 1px; background: var(--rule-soft); }
   display: inline-block; font-family: var(--round); font-size: 11px; color: var(--accent);
   background: var(--accent-wash); border-radius: 999px; padding: 1px 9px; margin-right: 6px;
 }
+
+/* ---- まちの計画 ----
+ * 町の資料から作った要約。枠と原典リンクは議会のAI要約と同じ見た目にする。
+ * 図は町の図を写さず、このサイトで描いた簡単なものだけを使う。
+ */
+.toc { margin: 16px 0 0; }
+h2[id] { scroll-margin-top: 64px; }
+.sub { font-family: var(--round); font-size: 14px; font-weight: 600; margin: 22px 0 8px; }
+.ai h3 small { font-size: 11.5px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+.ai .qa h3 { margin: 0 0 4px; }
+.ai .tag + .qa { padding-top: 0; }
+.ai > p { font-size: 14px; line-height: 1.9; }
+.ai .goals { margin: 0; padding-left: 1.6em; font-size: 14px; line-height: 1.8; }
+.ai .goals li { margin: .3em 0; }
+.ai .goals li::marker { color: var(--accent); font-family: var(--round); }
+
+.places { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 0 0 12px; font-size: 13px; }
+.places > span:first-child { color: var(--muted); font-size: 12px; margin-right: 4px; }
+.places b { font-weight: 400; font-family: var(--round); background: var(--sunk); border-radius: 8px; padding: 2px 10px; }
+
+.levels .level { background: var(--paper); border-radius: 12px; padding: 12px; }
+.levels .cap { font-family: var(--round); font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+.levels .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.levels .box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 13px; }
+.levels .box h3 { margin: 0 0 4px; }
+.levels .box p { margin: 0; font-size: 13.5px; line-height: 1.8; }
+.levels .arrow { text-align: center; color: var(--accent); line-height: 1; padding: 7px 0; }
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 18px 20px; border-left: 2px solid var(--rule); margin-left: 5px; }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li::before {
+  content: ""; position: absolute; left: -6px; top: 8px;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+}
+.timeline .when { font-family: var(--round); font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.timeline p { margin: 0; font-size: 14px; line-height: 1.8; }
+
+.card .src { margin: 6px 0 0; font-size: 12px; }
+.card .src .cap { font-family: var(--round); font-size: 11px; color: var(--muted); margin-right: 8px; }
+.ai .src a, .card .src a { color: var(--accent); }
+.card a.t { color: var(--ink); }
+/* 資料名は長いので、折り返しても「原典」の横から始める */
+.ai .src:has(.cap + a:last-child) { flex-wrap: nowrap; }
+.ai .src .cap { flex: none; }

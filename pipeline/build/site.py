@@ -33,6 +33,7 @@ from pipeline.build import furigana as FG
 from pipeline.common.http import decode_cp932
 from pipeline.fetch.voices import unid_to_date
 from pipeline.parse import transcript as T
+from pipeline.verify.plan import is_verified as plan_is_verified
 
 # このサイト自身のソースコードの公開先。フッターの「ソースコード（GitHub）」から辿れるようにする
 # （本家みらい議会の FORK_GUIDELINES.md に倣う。fork ではないので義務ではない）。
@@ -52,6 +53,8 @@ DEFAULT_FROM = date(2019, 5, 1)
 # pipeline/fetch/voices.py の BASE を書き換える。
 # 2026年12月に町のサーバー（iasb-sv.town.onga.lg.jp）から移った。
 VOICES_TOP = "https://onga.gijiroku.com/gikai/index.html"
+# 町HPの都市計画の一覧。「まちの計画」の資料はここから辿れる
+TOWN_PLAN_URL = "https://www.town.onga.lg.jp/life/5/19/88/"
 VOICES_BODY = (
     "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe"
     "?ACT=203&FINO={fino}&HATSUGENMODE=1&HYOUJIMODE=0&STYLE=0"
@@ -164,6 +167,8 @@ class Site:
     kekka: dict[str, dict]
     # ふりがなを付ける。None なら付けない（テスト用）
     furigana: FG.Furigana | None = None
+    # 「まちの計画」の説明文。原典との照合を通っていなければ None（ページもリンクも出さない）
+    plan: dict | None = None
 
     def voices_url(self, unid: str, huid: int | None = None) -> str:
         f = self.fino.get(unid)
@@ -189,7 +194,7 @@ def css_version(path: str) -> str:
 # 原典（会議録検索システム・町公式HP）へのリンクは新しいタブで開く（2026-10-19）。
 # 原文を確かめた後、読んでいたページに戻りやすくするため。
 _SOURCE_LINK_RE = re.compile(
-    r'<a ((?:class="[^"]*" )?)href="((?:https://onga\.gijiroku\.com|https://www\.town\.onga\.lg\.jp)[^"]*)"'
+    r'<a ((?:class="[^"]*" )?)href="((?:https://onga\.gijiroku\.com|https://www\.town\.onga\.lg\.jp|https://laws\.e-gov\.go\.jp)[^"]*)"'
 )
 
 
@@ -202,10 +207,19 @@ def open_sources_in_new_tab(html_text: str) -> str:
 FURIGANA_JS = Path(__file__).resolve().parents[2] / "site" / "assets" / "furigana.js"
 
 
-def page(site: Site, *, title: str, body: str, depth: int, description: str = "") -> str:
+def page(site: Site, *, title: str, body: str, depth: int, description: str = "",
+         town_sources: bool = False) -> str:
     root = "../" * depth or "./"
     v = css_version(str(CSS_SOURCE))
     fv = css_version(str(FURIGANA_JS))
+    # 「まちの計画」だけは、原典が会議録ではなく町の資料なので、断りの文言を合わせる
+    notice_body, footer_body, town_link = TOP_NOTICE_BODY, FOOTER_BODY, ""
+    if town_sources:
+        notice_body = notice_body.replace("（会議録）", "（町の公開資料・会議録）")
+        footer_body = footer_body.replace(
+            "（遠賀町議会 会議録検索システム）", "（遠賀町の公開資料、遠賀町議会 会議録検索システム）")
+        town_link = f'　<a href="{TOWN_PLAN_URL}">遠賀町公式ホームページ</a><span class="ext">（外部サイト）</span>'
+    plan_nav = f'<a href="{root}plan/">まちの計画</a>\n    ' if site.plan else ""
     out = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -234,26 +248,26 @@ def page(site: Site, *, title: str, body: str, depth: int, description: str = ""
   <button id="furigana-toggle" class="furigana-toggle" type="button" aria-pressed="false" hidden>ふりがな</button>
 </div></header>
 <div class="top-notice" role="note"><div class="inner">
-  <b>{TOP_NOTICE_HEAD}</b>{TOP_NOTICE_BODY}<a href="{root}about/">このサイトについて</a>
+  <b>{TOP_NOTICE_HEAD}</b>{notice_body}<a href="{root}about/">このサイトについて</a>
 </div></div>
 <main>
 {body}
 </main>
 <footer class="site-foot"><div class="inner">
-  <p class="notice"><b>{FOOTER_HEAD}</b>{FOOTER_BODY}</p>
+  <p class="notice"><b>{FOOTER_HEAD}</b>{footer_body}</p>
   <p class="notice party"><b>{FOOTER_PARTY_HEAD}</b>{FOOTER_PARTY_BODY}</p>
   <p class="foot-contact"><b>誤りのご指摘・修正のご依頼</b>{contact_links()}</p>
   <nav class="foot-nav" aria-label="サイト内の案内">
     <a href="{root}">トップ</a>
     <a href="{root}meetings/">会議一覧</a>
     <a href="{root}members/">議員の発言</a>
-    <a href="{root}search/">ことばで検索</a>
+    {plan_nav}<a href="{root}search/">ことばで検索</a>
     <a href="{root}about/">このサイトについて</a>
     <a href="{root}terms/">利用規約</a>
     <a href="{root}privacy/">プライバシーポリシー</a>
     <a href="{SOURCE_URL}">ソースコード（GitHub）</a>
   </nav>
-  <p class="foot-source">出典：<a href="{VOICES_TOP}">遠賀町議会 会議録検索システム</a><span class="ext">（外部サイト）</span></p>
+  <p class="foot-source">出典：<a href="{VOICES_TOP}">遠賀町議会 会議録検索システム</a><span class="ext">（外部サイト）</span>{town_link}</p>
   <p class="oss">{FOOTER_OSS}</p>
 </div></footer>
 </body>
@@ -704,7 +718,8 @@ def render_index(site: Site) -> str:
         '<h2>さがす</h2><div class="chips">'
         '<a class="chip" href="meetings/">定例会・臨時会</a>'
         '<a class="chip" href="members/">議員の発言</a>'
-        '<a class="chip" href="search/">ことばで検索</a>'
+        + ('<a class="chip" href="plan/">まちの計画</a>' if site.plan else "")
+        + '<a class="chip" href="search/">ことばで検索</a>'
         '<a class="chip" href="about/">このサイトについて</a>'
         "</div>"
         + latest_card
@@ -738,8 +753,12 @@ CONTACT_X = "https://x.com/OngaMiraiTech"
 CONTACT_INSTAGRAM = "https://www.instagram.com/onga_no_mirai"
 # 施行日。変えたら「改訂」として日付を足す。
 POLICY_ENACTED = "2026年9月24日"
-# プライバシーポリシーの改訂日。ふりがなの設定をブラウザに保存するようにした（2026-11-19）。
-PRIVACY_REVISED = "2026年11月19日"
+# プライバシーポリシーの改訂日。
+#   2026-11-19 ふりがなの設定をブラウザに保存するようにした
+#   2026-12-26 AI要約のもとに、町の都市計画の資料と法令を加えた（まちの計画）
+PRIVACY_REVISED = "2026年12月26日"
+# 利用規約の改訂日。AI要約のもとに町の公開資料を加えた（まちの計画）。
+TERMS_REVISED = "2026年12月26日"
 
 
 def contact_channels() -> list[tuple[str, str, str]]:
@@ -829,7 +848,7 @@ def render_privacy(site: Site) -> str:
          "<p>なお、アクセスログはサーバー会社の設備に記録されます。"
          "サーバー会社による取り扱いは、同社のプライバシーポリシーに従います。</p>"),
         ("4. AI（人工知能）の利用について",
-         "<p>本サイトのAI要約は、<b>遠賀町議会が公開している会議録だけをもとに</b>作成しています。"
+         "<p>本サイトのAI要約は、<b>遠賀町議会が公開している会議録と、遠賀町が公開している都市計画などの資料、法令だけをもとに</b>作成しています。"
          "利用者の情報（アクセスログやお問い合わせの内容）をAIに送ることはありません。"
          "本サイトにはAIと対話する機能もありません。</p>"),
         ("5. 会議録に含まれる氏名について",
@@ -865,25 +884,25 @@ def render_terms(site: Site) -> str:
     sections = [
         ("第1条（本サイトについて）",
          "<ol>"
-         "<li>本サイトは、遠賀町議会の会議録をもとに議事の流れを見やすく整理した、個人が運営する非公式のサイトです。</li>"
+         "<li>本サイトは、遠賀町議会の会議録と遠賀町の公開資料をもとに、議事の流れや町の計画を見やすく整理した、個人が運営する非公式のサイトです。</li>"
          "<li>遠賀町・遠賀町議会が公式に提供しているものではありません。</li>"
          f"<li>{esc_text(FOOTER_PARTY_HEAD)}。{esc_text(FOOTER_PARTY_BODY)}</li>"
          "</ol>"),
         ("第2条（AI要約について）",
          "<ol>"
-         "<li>本サイトには、AIが会議録から作成した要約が含まれます。AIが作成した部分はその旨を表示し、"
-         "根拠となった発言の原文へのリンクを付けています。</li>"
-         "<li>AI要約には誤りが含まれる可能性があります。正確な内容は、必ず原典（遠賀町議会 会議録検索システム）でご確認ください。"
+         "<li>本サイトには、AIが会議録や町の公開資料から作成した要約が含まれます。AIが作成した部分はその旨を表示し、"
+         "根拠となった発言や資料へのリンクを付けています。</li>"
+         "<li>AI要約には誤りが含まれる可能性があります。正確な内容は、必ず原典（遠賀町議会 会議録検索システム、遠賀町の公開資料）でご確認ください。"
          "<b>本サイトの記載と原典が異なる場合は、原典が優先します。</b></li>"
          "</ol>"),
         ("第3条（著作権）",
          "<ol>"
-         "<li>本サイトに掲載している会議録の発言、一般質問通告書および審議案件・結果の内容の著作権は、"
-         "遠賀町議会その他のそれぞれの権利者に帰属します。</li>"
+         "<li>本サイトに掲載している会議録の発言、一般質問通告書および審議案件・結果の内容、ならびに要約のもとになった町の資料の著作権は、"
+         "遠賀町、遠賀町議会その他のそれぞれの権利者に帰属します。</li>"
          "<li>AI要約、本サイトの説明文およびページの構成は、運営者が作成したものです。"
          "出典（本サイトの名称と該当ページ）を明示した引用の範囲でご利用いただけます。"
          "それを超えるご利用を希望される場合は、お問い合わせ先までご相談ください。</li>"
-         "<li>前項は、AI要約のうち運営者が作成した部分についての定めです。AI要約のもとになった会議録の権利は、第1項の権利者にあります。</li>"
+         "<li>前項は、AI要約のうち運営者が作成した部分についての定めです。AI要約のもとになった会議録や資料の権利は、第1項の権利者にあります。</li>"
          f'<li>本サイトのプログラム（ソースコード）は、<a href="{SOURCE_URL}">GitHub</a>で'
          "MITライセンスのもとに公開しています。会議録・AI要約など、プログラム以外のものにはこのライセンスは及びません。</li>"
          "</ol>"),
@@ -920,7 +939,171 @@ def render_terms(site: Site) -> str:
              "本サイトを利用された方は、本規約に同意したものとみなします。",
         sections=sections,
         description="本サイトの位置づけ、AI要約の扱い、著作権、免責など。",
+        revised=TERMS_REVISED,
     )
+
+
+# ---------------------------------------------------------------- まちの計画
+
+PLAN_NOTE = (
+    "点線の枠の中は、<b>AIが遠賀町の公開資料と法令から作った要約</b>です。"
+    "町の公式の説明ではありません。項目ごとに原典へのリンクを付けています。正確な内容は原典でご確認ください。"
+)
+
+
+def plan_sources(site: Site, refs: list) -> str:
+    """要約の根拠にした資料へのリンク。PDFはそのページを開く。"""
+    out = []
+    for sid, at in refs:
+        src = site.plan["sources"][sid]
+        is_page = isinstance(at, int)
+        url = src["url"] + (f"#page={at}" if is_page else "")
+        label = src["label"] + (f" {at}ページ" if is_page else f" {at}" if at else "")
+        out.append(f'<a href="{html.escape(url)}">{esc_text(label)}</a>')
+    return f'<p class="src"><span class="cap">原典</span>{"".join(out)}</p>'
+
+
+def plan_box(site: Site, items: list[dict], *, refs: list | None = None) -> str:
+    """見出し・文・原典の組を、AIが書いた印（点線の枠）の中に並べる。"""
+    return '<div class="ai"><p class="tag">AI要約</p>' + "".join(
+        f'<div class="qa"><h3>{esc_text(x["head"])}'
+        + (f'<small>{esc_text(x["area"])}</small>' if x.get("area") else "")
+        + f'</h3><p>{esc_text(x["text"])}</p>{plan_sources(site, x.get("src") or refs)}</div>'
+        for x in items) + "</div>"
+
+
+def month_label(on: str) -> str:
+    y, m, *d = on.split("-")
+    return f"{y}年{int(m)}月" + (f"{int(d[0])}日" if d else "")
+
+
+def plan_topics(site: Site) -> list[tuple[dict, dict]]:
+    """計画に関わる質問事項。**選ぶ基準は、通告書の文言に決めた語があるかどうかだけ**にする。
+
+    中身を読んで選ぶと、載せる・載せないの判断が入る。語は町の公式HPの都市計画のページにある
+    用語だけにし、質問の題名を見て足さない（テーマ別ページを取りやめた理由と同じ。2026-09-24）。
+    語の一覧と、これで漏れる質問があることをページにも書く。
+    """
+    words = site.plan["council_words"]
+    found = [(t, x) for t in site.threads for x in t["topics"]
+             if any(w in x["title"] for w in words)]
+    return sorted(found, key=lambda p: (p[0]["on"], -p[0]["order"], -p[1]["no"]), reverse=True)
+
+
+def plan_bills(site: Site) -> list[dict]:
+    words = site.plan["council_words"]
+    return sorted((b for b in site.bills if any(w in b["title"] for w in words)),
+                  key=lambda b: (b["decided_on"] or b["submitted_on"], b["id"]), reverse=True)
+
+
+def bill_origin(site: Site, bill: dict) -> str:
+    """議案の原文へのリンク。議決した日の発言を開く。"""
+    if not bill["utterances"]:
+        return ""
+    last = bill["utterances"][-1]
+    url = site.voices_url(last["unid"], last["huid"])
+    return f'<p class="src"><span class="cap">原典</span><a href="{url}">会議録</a></p>' if url else ""
+
+
+def render_plan(site: Site) -> str:
+    """まちの計画。町の計画の要点と、議会での扱いを1ページで読めるようにする。
+
+    町の図や文章は転載しない（町HPの著作権方針）。区画整理は、進めるべきかどうかに
+    触れず、公表された事実を日付順に並べるだけにする。
+    """
+    depth = 1
+    p = site.plan
+    nav = [("glance", "ひと目でわかる"), ("goals", "8つの目標"), ("relations", "計画どうしの関係"),
+           ("north", "遠賀北地域"), ("south", "遠賀南地域"), ("ekiminami", "遠賀川駅南"),
+           ("districts", "地区計画"), ("ricchi", "誘導する区域"), ("council", "議会での質問と議案"),
+           ("words", "ことばの説明"), ("ask", "土地のことを調べるには")]
+
+    levels = '<div class="arrow" aria-hidden="true">↓</div>'.join(
+        f'<div class="level"><p class="cap">{esc_text(lv["level"])}</p><div class="boxes">'
+        + "".join(
+            f'<div class="box"><h3>{esc_text(x["head"])}<small>{esc_text(x["by"])}</small></h3>'
+            f'<p>{esc_text(x["text"])}</p>{plan_sources(site, x["src"])}</div>' for x in lv["items"])
+        + "</div></div>" for lv in p["relations"])
+
+    regions = "".join(
+        f'<h2 id="{r["id"]}">{esc_text(r["name"])}の方針</h2>'
+        f'<p class="lead">マスタープランが挙げる将来像は「{esc_text(r["motto"])}」です。'
+        "下は、計画に書かれている方針をすべて並べたものです。</p>"
+        '<p class="places"><span>図に名前がある地区</span>'
+        + "".join(f"<b>{esc_text(x)}</b>" for x in r["places"]) + "</p>"
+        + plan_box(site, r["items"], refs=[["mp", r["page"]]])
+        for r in p["regions"])
+
+    # 駅南のあゆみ。町の資料の出来事と、題名に「駅南」がある議案を日付順に並べる
+    rows = [(e["on"], f'<p>{esc_text(e["text"])}</p>{plan_sources(site, e["src"])}')
+            for e in p["ekiminami"]["events"]]
+    for b in site.bills:
+        if "駅南" in b["title"] and b["decided_on"]:
+            rows.append((b["decided_on"],
+                         f'<p>町議会：<a href="../bills/{bill_slug(b["id"])}/">{esc_text(b["title"])}</a>'
+                         f'（{esc_text(b["result"])}）</p>{bill_origin(site, b)}'))
+    timeline = "".join(f'<li><span class="when">{month_label(on)}</span>{h}</li>'
+                       for on, h in sorted(rows, key=lambda r: r[0]))
+
+    topics = ""
+    for t, x in plan_topics(site):
+        anchor = f'#t{x["no"]}' if x["no"] in summarized_topics(site, t) else ""
+        url = site.voices_url(t["unid"], t["turns"][0]["huid"] if t["turns"] else None)
+        topics += (
+            f'<div class="card"><a class="t" href="../questions/{thread_slug(t)}/{anchor}">{esc_text(x["title"])}</a>'
+            f'<span class="s"><span class="mark">◆</span>{esc(t["questioner"])} 議員 ／ {esc(t["on"])}</span>'
+            + (f'<p class="src"><span class="cap">原典</span><a href="{url}">会議録</a></p>' if url else "")
+            + "</div>")
+    bills = "".join(
+        f'<div class="card"><a class="t" href="../bills/{bill_slug(b["id"])}/">{esc_text(b["title"])}</a>'
+        f'<span class="s">{esc_text(b["number"])} ／ {esc(b["decided_on"] or b["submitted_on"])}'
+        f'{" ／ " + esc_text(b["result"]) if b["result"] else ""}</span>{bill_origin(site, b)}</div>'
+        for b in plan_bills(site))
+
+    words = "、".join(f"「{w}」" for w in p["council_words"])
+    body = (
+        crumb(depth, ("まちの計画", ""))
+        + "<h1>まちの計画</h1>"
+        + '<p class="lead">遠賀町の都市計画の要点と、議会での質問や議案をまとめたページです。</p>'
+        + f'<div class="ai"><p class="tag" style="margin:0">{PLAN_NOTE}'
+        f'<br>要約の作成：{month_label(p["generated_at"])}時点の資料による</p></div>'
+        + '<nav class="chips toc" aria-label="このページの内容">'
+        + "".join(f'<a class="chip" href="#{i}">{esc_text(label)}</a>' for i, label in nav) + "</nav>"
+        + '<h2 id="glance">ひと目でわかる遠賀町の都市計画</h2>' + plan_box(site, p["glance"])
+        + '<h2 id="goals">まちづくりの8つの目標</h2>'
+        + f'<div class="ai"><p class="tag">AI要約</p><p>{esc_text(p["goals"]["text"])}</p><ol class="goals">'
+        + "".join(f"<li>{esc_text(x)}</li>" for x in p["goals"]["items"])
+        + f'</ol>{plan_sources(site, p["goals"]["src"])}</div>'
+        + '<h2 id="relations">計画どうしの関係</h2>'
+        + f'<div class="ai levels"><p class="tag">AI要約</p>{levels}</div>'
+        + regions
+        + '<h2 id="ekiminami">遠賀川駅南のまちづくり</h2>'
+        + plan_box(site, p["ekiminami"]["facts"])
+        + '<h3 class="sub">これまでの経過</h3>'
+        '<p class="meta">町の資料にある主な出来事と、題名に「駅南」がある議案を、日付順に並べています。</p>'
+        + f'<div class="ai"><p class="tag">AI要約（議案は題名と結果をそのまま載せています）</p><ol class="timeline">{timeline}</ol></div>'
+        + '<h2 id="districts">地区計画がある地区</h2>' + plan_box(site, p["districts"])
+        + '<h2 id="ricchi">施設や住まいを誘導する区域</h2>'
+        '<p class="lead">立地適正化計画で定められている区域です。</p>' + plan_box(site, p["ricchi"])
+        + '<h2 id="council">議会での質問と議案</h2>'
+        f'<p class="lead">{esc_text(coverage_label(site))}からの会議録から、質問事項や議案名に'
+        "次のことばを含むものを、新しい順にすべて並べています。</p>"
+        f'<div class="referral">{esc_text(words)}<br>'
+        "町の公式HPの都市計画のページに出てくる用語です。別のことばで書かれた質問や議案は、"
+        '関係があってもここには出ません。<a href="../search/">ことばで検索</a>もお使いください。</div>'
+        + '<h3 class="sub">一般質問</h3>' + (f'<div class="stack">{topics}</div>' if topics else "<p>ありません。</p>")
+        + '<h3 class="sub">議案</h3>' + (f'<div class="stack">{bills}</div>' if bills else "<p>ありません。</p>")
+        + '<h2 id="words">ことばの説明</h2>' + plan_box(site, p["words"])
+        + '<h2 id="ask">土地のことを調べるには</h2>'
+        '<div class="referral"><b>このページでは、個別の土地の用途地域や建築の条件は調べられません。</b><br>'
+        "必ず町の窓口（都市計画課 都市計画係）でご確認ください。</div>"
+        + '<div style="height:10px"></div>' + plan_box(site, p["ask"])
+        + '<h2>使った資料</h2><div class="prose"><ul>'
+        + "".join(f'<li><a href="{html.escape(x["url"])}">{esc_text(x["label"])}</a></li>' for x in p["sources"].values())
+        + f'</ul><p>町の資料の一覧は<a href="{TOWN_PLAN_URL}">遠賀町公式ホームページの都市計画のページ</a>にあります。</p></div>'
+    )
+    return page(site, title="まちの計画", body=body, depth=depth, town_sources=True,
+                description="遠賀町の都市計画の要点を町の公開資料からAIで要約し、議会での質問と議案へのリンクをまとめた、非公式のページです。")
 
 
 # ---------------------------------------------------------------- ことばで検索
@@ -1084,7 +1267,11 @@ def render_about(site: Site) -> str:
         '<div class="card"><span class="t">機械で確かめてから載せています</span>'
         '<span class="s">要約に出てくる数字が原文にあるか、引用した発言が実在するかを、'
         "公開前に1件ずつ突き合わせています。合わないものは人が確認するまで載せません。</span></div>"
-        '<div class="card"><span class="t">それでも誤りは残ります</span>'
+        + ('<div class="card"><span class="t">「まちの計画」は町の資料をもとにしています</span>'
+           '<span class="s">都市計画のページは、会議録ではなく、遠賀町が公開している計画書やHPと法令をもとに、'
+           f'AI（{esc(site.plan["model"])}）が要約したものです。項目ごとに原典へのリンクを付け、数字と引用を原典と突き合わせています。</span></div>'
+           if site.plan else "")
+        +         '<div class="card"><span class="t">それでも誤りは残ります</span>'
         '<span class="s">AIの要約は完全ではありません。おかしいと思われた箇所は、'
         "必ず原文をご確認ください。お気づきの点はご連絡いただけると助かります。</span></div>"
         "</div>"
@@ -1121,7 +1308,11 @@ def render_about(site: Site) -> str:
         '<a class="card" href="https://www.town.onga.lg.jp/site/gikai/list20-62.html">'
         '<span class="t">一般質問通告書（遠賀町公式ホームページ）</span>'
         '<span class="s">質問事項・質問の要旨・質問の相手</span></a>'
-        "</div>"
+        + (f'<a class="card" href="{TOWN_PLAN_URL}">'
+           '<span class="t">都市計画（遠賀町公式ホームページ）</span>'
+           '<span class="s">まちの計画のページで使っている資料。資料ごとのリンクはそのページにあります</span></a>'
+           if site.plan else "")
+        +         "</div>"
     )
     return page(site, title="このサイトについて", body=body, depth=depth,
                 description="個人運営の非公式サイトであること、守っているルール、データの出典。")
@@ -1308,6 +1499,19 @@ def load_kekka(root: Path) -> dict[str, dict]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def load_plan(root: Path) -> dict | None:
+    """「まちの計画」の説明文。**原典との照合を通っていなければ載せない**（議会のAI要約と同じ扱い）。"""
+    path = root / "masters" / "plan.json"
+    if not path.exists():
+        return None
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if not plan_is_verified(plan, root / "masters" / "plan.verified.json"):
+        print("  ⚠ masters/plan.json が原典と照合されていません。「まちの計画」は載せません。"
+              "python -m pipeline.verify.plan を実行してください")
+        return None
+    return plan
+
+
 def load_furigana(root: Path, speakers: dict[str, dict], aliases: dict[str, str]) -> FG.Furigana:
     """ふりがなの設定を読む。
 
@@ -1424,7 +1628,7 @@ def build(root: Path, out: Path, since: date, limit_meetings: int | None) -> Sit
                 bills=bills, speakers=speakers, meetings=meetings,
                 slugs=overrides.get("slugs", {}), member_bills=dict(member_bills),
                 current_members=current_members, summaries=summaries, kekka=kekka,
-                furigana=furigana)
+                furigana=furigana, plan=load_plan(root))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1456,6 +1660,8 @@ def main(argv: list[str] | None = None) -> int:
     write(out / "search" / "index.json",
           json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     write(out / "terms" / "index.html", render_terms(site))
+    if site.plan:
+        write(out / "plan" / "index.html", render_plan(site))
     write(out / "meetings" / "index.html", render_meeting_index(site))
     for mid, m in site.meetings.items():
         write(out / "meetings" / mid / "index.html", render_meeting(site, mid, m))
