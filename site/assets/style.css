@@ -400,3 +400,20 @@ h2[id] { scroll-margin-top: 64px; }
 /* 資料名は長いので、折り返しても「原典」の横から始める */
 .ai .src:has(.cap + a:last-child) { flex-wrap: nowrap; }
 .ai .src .cap { flex: none; }
+.focus {
+  display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid var(--accent); border-radius: 999px;
+  font-family: var(--round); font-size: 11px; font-weight: 400; line-height: 1.7; color: var(--accent); vertical-align: 1px;
+}
+.find { margin: 14px 0 0; }
+.find .cap { font-family: var(--round); font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+.card .chips { margin: 10px 0 0; }
+
+/* ---- 更新履歴 ---- */
+.updates { list-style: none; margin: 0; padding: 0 18px; background: var(--surface); border-radius: 14px; }
+.updates li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.updates li:last-child { border-bottom: 0; }
+.updates p { margin: 0; font-size: 13.5px; line-height: 1.8; }
+.updates .t { font-family: var(--round); font-size: 15px; }
+.updates .s { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.updates .kind { border: 1px solid var(--rule); border-radius: 999px; padding: 0 9px; font-size: 11px; }
+.more { margin: 12px 0 0; font-size: 13.5px; }

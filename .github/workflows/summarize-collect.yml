@@ -85,6 +85,12 @@ jobs:
         if: steps.collect.outputs.ready == 'yes'
         run: python -m pipeline.verify.results --report "data/verify/結果照合.md"
 
+      # 会議録が増えたら更新履歴に足す。公開リポジトリ側に変更ができるので、
+      # 下の「変更がなければPRを作らない」にも引っかからなくなる。
+      - name: 更新履歴に会議録の追加を足す
+        if: steps.collect.outputs.ready == 'yes'
+        run: python -m pipeline.build.updates
+
       - name: サイトをビルドする
         id: build
         if: steps.collect.outputs.ready == 'yes'

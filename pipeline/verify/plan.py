@@ -53,6 +53,20 @@ def iter_items(plan: dict):
     for key in ("glance", "districts", "ricchi", "ask", "words"):
         for x in plan[key]:
             yield f'{key}/{x["head"]}', x["text"] + " " + x.get("area", ""), x.get("src"), x.get("seen", False)
+    t = plan["town_plan"]
+    yield "town_plan", t["text"], t["src"], t.get("seen", False)
+    for f in plan["fields"]:
+        # 分野の名前と目指す姿は目次に、施策の名前は施策体系図（1ページ）にある
+        yield f'fields/{f["slug"]}', f'「【{f["name"]}】」', [["kihon", 0]], False
+        yield f'fields/{f["slug"]}/目指す姿', "「" + re.sub("[「」]", "", f["aim"]) + "」", [["kihon", 1]], False
+        yield f'fields/{f["slug"]}/基本目標', f'「{f["goal"]}」', [["kihon", 0]], True
+        for x in f["items"]:
+            where, src = f'fields/{f["slug"]}/{x["name"]}', [["kihon", x["page"]]]
+            yield where, f'「{x["name"]}」', [["kihon", 1]], False
+            yield f"{where}/課題", x["issues"], src, False
+            for q in x["policies"]:
+                yield f'{where}/{q["head"][:12]}', f'「{q["head"]}」', src, True  # 見出しは字の情報が壊れている
+                yield f'{where}/{q["head"][:12]}/文', q["text"], src, False
     g = plan["goals"]
     for item in g["items"]:
         yield f"goals/{item[:12]}", f"「{item}」", g.get("src"), g.get("seen", False)
@@ -76,7 +90,7 @@ def iter_items(plan: dict):
 
 def squash(text: str) -> str:
     """照合のために、全角半角と空白・桁区切りの違いをならす。"""
-    text = re.sub(r"\s+", "", unicodedata.normalize("NFKC", text))
+    text = re.sub(r"[\s*]+", "", unicodedata.normalize("NFKC", text))  # * は用語の注の印
     return re.sub(r"(?<=\d),(?=\d{3})", "", text)
 
 
@@ -94,7 +108,7 @@ def check(text: str, source: str) -> list[str]:
     missing: list[str] = []
     t = squash(text)
     for q in re.findall(r"「([^」]+)」", t):
-        if q not in source:
+        if q not in source and q not in re.sub("[「」]", "", source):
             missing.append(f"引用「{q}」")
     for y in re.findall(r"((?:19|20)\d\d)年", t):
         if not any(e in source for e in _era(int(y))):
@@ -104,6 +118,11 @@ def check(text: str, source: str) -> list[str]:
         if not re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", source):
             missing.append(n)
     return missing
+
+
+def pdf_page(src: dict, at) -> str:
+    """資料に印刷されたページ番号 → PDFの何枚目か。"""
+    return str(at + src.get("offset", 0)) if isinstance(at, int) else str(at)
 
 
 def _raw_path(sid: str, src: dict) -> Path:
@@ -160,12 +179,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  ✗ {where}: 原典へのリンクがない")
             failed += 1
             continue
-        unknown = [r for r in refs if r[0] not in sources or str(r[1]) not in sources[r[0]]]
+        at = lambda sid, p: pdf_page(plan["sources"][sid], p)
+        unknown = [r for r in refs if r[0] not in sources or at(*r) not in sources[r[0]]]
         if unknown:
             print(f"  ✗ {where}: 原典の指定が見つからない {unknown}")
             failed += 1
             continue
-        missing = check(text, "".join(sources[s][str(p)] for s, p in refs))
+        missing = check(text, "".join(sources[s][at(s, p)] for s, p in refs))
         if missing and seen:
             eyes += 1
             print(f"  ・{where}: 図からの転記なので要目視 {missing}")
