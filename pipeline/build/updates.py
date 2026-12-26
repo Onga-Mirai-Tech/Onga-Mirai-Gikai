@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         added = add_meetings(data, meetings, datetime.now(JST).strftime("%Y-%m-%d"))
     UPDATES.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"更新履歴に{len(added)}件を足しました" + "".join(f'\n  {e["title"]}' for e in added))
+    print(f"更新履歴に{len(added)}件を足しました" + "".join(f'\n  {e["on"]}  {e["title"]}：{e["text"]}' for e in added))
     return 0
 
 

@@ -27,7 +27,7 @@ import shutil
 import sys
 import unicodedata
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -731,10 +731,20 @@ def render_index(site: Site) -> str:
             f'<span class="s">{esc(m["first"])} 〜 {esc(m["last"])}・全{len(m["days"])}日<br>'
             f"一般質問 {threads}件 ／ 議案 {bills}件</span></a>"
         )
+    # 「まちの計画」は原典との照合を通ったときだけ出る。出ないときは会議録のことだけを書く。
+    if site.plan:
+        head = "<h1>遠賀町議会で話されていること、<br>町が計画していること</h1>"
+        lead = ('からの会議録を読みやすく並べ直し、<a href="plan/">まちの計画</a>を分野ごとにまとめています。'
+                f"会議録は、いま{len(site.meetings)}会議を載せています。")
+        about = ("遠賀町議会の会議録を、議事の流れと誰が何を言ったかが分かる形で並べ直し、"
+                 "町の計画を分野ごとにまとめた、個人運営の非公式サイトです。")
+    else:
+        head = "<h1>遠賀町議会で、<br>いま話されていること</h1>"
+        lead = f"からの会議録を、読みやすく並べ直しています。いま載せているのは{len(site.meetings)}会議です。"
+        about = "遠賀町議会の会議録を、議事の流れと誰が何を言ったかが分かる形で並べ直した個人運営の非公式サイトです。"
     body = (
-        "<h1>遠賀町議会で、<br>いま話されていること</h1>"
-        f'<p class="lead">{esc_text(coverage_label(site))}からの会議録を、読みやすく並べ直しています。'
-        f"いま載せているのは{len(site.meetings)}会議です。"
+        head
+        + f'<p class="lead">{esc_text(coverage_label(site))}{lead}'
         "それより前の会議録は、遠賀町議会の会議録検索システムでご覧になれます。</p>"
         + latest_updates(site) +
         '<h2>さがす</h2><div class="chips">'
@@ -748,7 +758,7 @@ def render_index(site: Site) -> str:
         + (f'<h2>最近の一般質問</h2><div class="stack">{q_cards}</div>' if q_cards else "")
     )
     return page(site, title="トップ", body=body, depth=0,
-                description="遠賀町議会の会議録を、議事の流れと誰が何を言ったかが分かる形で並べ直した個人運営の非公式サイトです。")
+                description=about)
 
 
 def latest_updates(site: Site) -> str:
@@ -1081,6 +1091,15 @@ PLAN_PERIOD = (
 )
 
 
+def plan_period(plan: dict, today: date | None = None) -> str:
+    """計画の期間の断り。期間が過ぎたら、古い計画であることを自動で書き足す。"""
+    end = date.fromisoformat(plan["town_plan"]["until"])
+    if (today or datetime.now(timezone(timedelta(hours=9))).date()) <= end:
+        return PLAN_PERIOD
+    return (f"<b>この計画の期間は{end.year}年{end.month}月で終わりました。"
+            "次の計画の内容は、まだこのページに反映していません。</b><br>" + PLAN_PERIOD)
+
+
 def plan_goals(plan: dict) -> list[tuple[str, list[dict]]]:
     """分野を、町の計画の基本目標ごとにまとめる。順番も計画のとおり。"""
     out: list[tuple[str, list[dict]]] = []
@@ -1118,7 +1137,7 @@ def render_plan_top(site: Site) -> str:
         crumb(1, ("まちの計画", ""))
         + "<h1>まちの計画</h1>"
         + '<p class="lead">町が何を課題とし、何に取り組むとしているかを、町の計画から分野ごとにまとめています。</p>'
-        + plan_note(site, PLAN_PERIOD)
+        + plan_note(site, plan_period(site.plan))
         + '<div class="gap"></div>'
         + '<div class="ai"><p class="tag">AI要約</p>'
         f'<p>{esc_text(p["town_plan"]["text"])}</p>{plan_sources(site, p["town_plan"]["src"])}</div>'
@@ -1151,7 +1170,7 @@ def render_plan_field(site: Site, field: dict, texts: list[str]) -> str:
         crumb(2, ("まちの計画", "plan/"), (field["name"], ""))
         + f'<h1>{esc_text(field["name"])}</h1>'
         + f'<p class="lead">町の計画が挙げる目標は「{esc_text(field["aim"])}」です。</p>'
-        + plan_note(site, PLAN_PERIOD)
+        + plan_note(site, plan_period(site.plan))
     )
     if any(q.get("focus") for x in items for q in x["policies"]):
         body += ('<p class="meta mt-12"><span class="focus first">重点</span> '

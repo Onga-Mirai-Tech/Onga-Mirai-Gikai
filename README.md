@@ -124,6 +124,7 @@ python -m unittest discover -s pipeline/tests -t .
 | `masters/speakers.json` | その議会の発言者の表記ゆれ（最初は空でよい。未判定は一覧に出る） |
 | `masters/plan.json` | 「まちの計画」の説明文と原典。無ければページは作られない |
 | `masters/plan_map.json` | 都市計画のページの地図。国土数値情報（都市計画決定情報データ、国土交通省、CC BY 4.0）を加工したもの |
+| `watch.json` | もとの資料の点検の記録（月次更新が書く） |
 | `masters/updates.json` | サイトの更新履歴。会議録の追加は月次更新が自動で足す |
 | `masters/furigana.json` | 地名など、ふりがなを付ける固有名詞の読み（人が確かめたもの） |
 | `.github/workflows/*.yml` | データ用リポジトリの名前 |

@@ -134,6 +134,19 @@ def _raw_url(src: dict) -> str:
     return f'https://laws.e-gov.go.jp/api/1/lawdata/{src["law"]}' if src.get("law") else src["url"]
 
 
+def _strip(s: str) -> str:
+    return squash(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style).*?</\1>", "", s, flags=re.S))))
+
+
+def law_articles(raw: str) -> dict[str, str]:
+    """法令XML → {"第9条": 本文}。"""
+    out: dict[str, str] = {}
+    for num, body in re.findall(r'<Article [^>]*Num="([\d_]+)"[^>]*>(.*?)</Article>', raw, re.S):
+        head, *sub = num.split("_")
+        out.setdefault(f"第{head}条" + "".join(f"の{s}" for s in sub), _strip(body))
+    return out
+
+
 def read_source(path: Path) -> dict[str, str]:
     """ページや条の番号 → 本文。空の番号に全文を入れる。"""
     if path.suffix == ".pdf":
@@ -143,12 +156,9 @@ def read_source(path: Path) -> dict[str, str]:
         out[""] = "".join(out.values())
         return out
     raw = path.read_text(encoding="utf-8")
-    strip = lambda s: squash(html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style).*?</\1>", "", s, flags=re.S))))
-    out = {"": strip(raw)}
+    out = {"": _strip(raw)}
     if path.suffix == ".xml":
-        for num, body in re.findall(r'<Article [^>]*Num="([\d_]+)"[^>]*>(.*?)</Article>', raw, re.S):
-            head, *sub = num.split("_")
-            out.setdefault(f"第{head}条" + "".join(f"の{s}" for s in sub), strip(body))
+        out.update(law_articles(raw))
     return out
 
 

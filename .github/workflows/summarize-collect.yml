@@ -89,14 +89,29 @@ jobs:
       # 下の「変更がなければPRを作らない」にも引っかからなくなる。
       - name: 更新履歴に会議録の追加を足す
         if: steps.collect.outputs.ready == 'yes'
-        run: python -m pipeline.build.updates
+        run: |
+          set -o pipefail  # tee の後ろに隠れた失敗で止める
+          python -m pipeline.build.updates | tee /tmp/updates.log
 
       - name: サイトをビルドする
         id: build
         if: steps.collect.outputs.ready == 'yes'
         run: |
+          set -o pipefail
           python -m pipeline.build.site | tee /tmp/build.log
           echo "summary=$(grep -E '^会議 ' /tmp/build.log | head -1)" >> "$GITHUB_OUTPUT"
+
+      # ワークフローが作った PR では test.yml が動かない（GitHub の仕様）ので、ここで済ませる。
+      # 落ちても止めず、結果を PR に書く。止めると3時間おきに失敗を繰り返すだけになる。
+      - name: テストする
+        id: test
+        if: steps.collect.outputs.ready == 'yes'
+        run: |
+          if python -m unittest discover -s pipeline/tests -t .; then
+            echo "result=すべて通りました。" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=**失敗しました。マージせず、Actions の記録を確認してください。**" >> "$GITHUB_OUTPUT"
+          fi
 
       # エックスサーバーの認証情報が入るまでは自動で飛ばされる。
       # 本番へは出さない。Basic認証付きのプレビュー領域にだけ置く。
@@ -142,6 +157,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # ビルドの出力は ${{ }} で直接埋めず、環境変数で渡す（シェルの文として解釈させない）
           BUILD_SUMMARY: ${{ steps.build.outputs.summary }}
+          TEST_RESULT: ${{ steps.test.outputs.result }}
         run: |
           branch="update/$(date -u +%Y-%m%d-%H%M)"
           if [ -z "$(git status --porcelain)" ]; then
@@ -161,6 +177,18 @@ jobs:
             echo '```'
             echo "$BUILD_SUMMARY"
             echo '```'
+            echo
+            echo "## テスト"
+            echo
+            echo "$TEST_RESULT"
+            echo
+            echo "## 更新履歴に載る内容"
+            echo
+            echo '```'
+            sed -n '/^更新履歴に/,$p' /tmp/updates.log
+            echo '```'
+            echo
+            echo "日付は、この PR を作った日です。公開が別の日になるときは \`masters/updates.json\` の \`on\` を直してください。"
             echo
             echo "## 議決結果の照合"
             echo

@@ -1,0 +1,182 @@
+{
+ "_readme": "pipeline/verify/watch.py の記録。手で書き換えない。",
+ "checked_on": "2026-12-26",
+ "seen": {
+  "https://www.town.onga.lg.jp/uploaded/attachment/4875.pdf": {
+   "modified": "Tue, 31 Mar 2026 05:35:34 GMT",
+   "size": "12967742"
+  },
+  "https://www.town.onga.lg.jp/uploaded/attachment/4873.pdf": {
+   "modified": "Tue, 31 Mar 2026 05:35:34 GMT",
+   "size": "7638063"
+  },
+  "https://www.town.onga.lg.jp/uploaded/attachment/12092.pdf": {
+   "modified": "Mon, 01 Jun 2026 05:30:17 GMT",
+   "size": "1762074"
+  },
+  "https://www.town.onga.lg.jp/soshiki/12/1224.html": {
+   "text": "f2b09eacff3982b7",
+   "links": {
+    "https://www.town.onga.lg.jp/uploaded/attachment/12091.pdf": "遠賀町都市計画マスタープラン（令和8年3月改定版） [PDFファイル／38.3MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/12092.pdf": "遠賀町都市計画マスタープラン【改定版 概要版】（令和8年3月） [PDFファイル／1.68MB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/27/1199.html": {
+   "text": "e3b7c07f6dfb538a",
+   "links": {
+    "https://www.town.onga.lg.jp/uploaded/attachment/2038.pdf": "基本構想[PDFファイル／8.04MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2039.pdf": "前期基本計画[PDFファイル／21.04MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2040.pdf": "後期基本計画[PDFファイル／10.1MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2041.pdf": "基本構想[PDFファイル／6.58MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2042.pdf": "前期基本計画[PDFファイル／11.79MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2043.pdf": "後期基本計画[PDFファイル／19.2MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/4873.pdf": "概要版 [PDFファイル／7.28MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/4874.pdf": "基本構想 [PDFファイル／5.92MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/4875.pdf": "前期基本計画 [PDFファイル／12.37MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/12224.pdf": "令和8年度事業実施計画書及び財政計画書 [PDFファイル／572KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/12225.pdf": "令和7年度補正予算分事業実施計画書及び財政計画書 [PDFファイル／168KB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/12/1225.html": {
+   "text": "c13b30b37ccd13d5",
+   "links": {
+    "https://www.town.onga.lg.jp/uploaded/attachment/2127.pdf": "立地適正化計画[PDFファイル／12.95MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/2128.pdf": "立地適正化計画【資料編】[PDFファイル／21.64MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/10408.pdf": "遠賀町立地適正化計画防災指針 [PDFファイル／22.93MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/10411.pdf": "誘導区域位置図 [PDFファイル／22.67MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/10412.pdf": "誘導区域位置図 [PDFファイル／22.67MB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3843.doc": "開発行為届出書（様式第十八号） [Wordファイル／35KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3844.pdf": "開発行為届出書（様式第十八号） [PDFファイル／73KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3845.doc": "誘導施設を有する建築物を新築し、又は建築物を改築し、若しくはその用途を変更して誘導施設を有する建築物とする行為の届出書（様式第十九号） [Wordファイル／33KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3846.pdf": "誘導施設を有する建築物を新築し、又は建築物を改築し、若しくはその用途を変更して誘導施設を有する建築物とする行為の届出書（様式第十九号） [PDFファイル／78KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3847.doc": "行為の変更届出書（様式第二十号） [Wordファイル／30KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3848.pdf": "行為の変更届出書（様式第二十号） [PDFファイル／69KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3849.doc": "開発行為届出書（様式第十号） [Wordファイル／34KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3850.pdf": "開発行為届出書（様式第十号） [PDFファイル／71KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3851.doc": "住宅等を新築し、又は建築物を改築し、若しくはその用途を変更して住宅等とする行為の届出書（様式第十一号） [Wordファイル／34KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3852.pdf": "住宅等を新築し、又は建築物を改築し、若しくはその用途を変更して住宅等とする行為の届出書（様式第十一号） [PDFファイル／76KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3853.doc": "行為の変更届出書（様式第十二号） [Wordファイル／30KB]",
+    "https://www.town.onga.lg.jp/uploaded/attachment/3854.pdf": "行為の変更届出書（様式第十二号） [PDFファイル／68KB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/12/1350.html": {
+   "text": "5cb2e3d7c3111b83",
+   "links": {
+    "https://www.town.onga.lg.jp/soshiki/12/1351.html": "小規模開発",
+    "https://www.town.onga.lg.jp/soshiki/12/1225.html": "立地適正化計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1353.html": "道路確認協議",
+    "https://www.town.onga.lg.jp/soshiki/36/1327.html": "ごみステーションの設置",
+    "https://www.town.onga.lg.jp/soshiki/17/90501.html": "埋蔵文化財に関すること"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/12/1352.html": {
+   "text": "0f57e39ddf72d074",
+   "links": {
+    "https://www.town.onga.lg.jp/uploaded/attachment/3637.pdf": "用途地域証明申請書様式 [PDFファイル／56KB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/uploaded/attachment/11038.pdf": {
+   "modified": "Thu, 02 Jul 2026 07:30:16 GMT",
+   "size": "187369"
+  },
+  "https://www.town.onga.lg.jp/uploaded/attachment/8299.pdf": {
+   "modified": "Thu, 02 Jul 2026 07:30:16 GMT",
+   "size": "197500"
+  },
+  "https://www.town.onga.lg.jp/soshiki/14/17472.html": {
+   "text": "30e531e685d92bdc",
+   "links": {
+    "https://www.town.onga.lg.jp/soshiki/12/1352.html": "「用途地域に関する問い合わせ」",
+    "https://www.town.onga.lg.jp/uploaded/attachment/11871.pdf": "遠賀町遠賀川駅南土地区画整理組合 [PDFファイル／396KB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/14/1230.html": {
+   "text": "80cb0a81abe049fa",
+   "links": {
+    "https://www.town.onga.lg.jp/uploaded/attachment/2156.pdf": "遠賀川駅南地区まちづくり構想【概要版】[PDFファイル／2.55MB]",
+    "https://www.town.onga.lg.jp/soshiki/14/17472.html": "「遠賀町遠賀川駅南土地区画整理組合の設立認可について​」"
+   }
+  },
+  "https://www.town.onga.lg.jp/uploaded/attachment/2156.pdf": {
+   "modified": "Thu, 02 Apr 2026 08:02:21 GMT",
+   "size": "2675910"
+  },
+  "https://www.town.onga.lg.jp/soshiki/14/1229.html": {
+   "text": "8a4a082e2cfdefe4",
+   "links": {
+    "https://www.town.onga.lg.jp/soshiki/27/1228.html": "芦屋飛行場周辺まちづくり構想"
+   }
+  },
+  "https://www.town.onga.lg.jp/soshiki/14/20882.html": {
+   "text": "5d76b7abbfc4554e",
+   "links": {
+    "https://www.town.onga.lg.jp/soshiki/14/17472.html": "「遠賀町遠賀川駅南土地区画整理組合の設立認可について」",
+    "https://www.town.onga.lg.jp/uploaded/life/20882_592553_misc.pdf": "遠賀町遠賀川駅南土地区画整理事業の概要 [PDFファイル／2.98MB]"
+   }
+  },
+  "https://www.town.onga.lg.jp/site/ekiminami/list58-252.html": {
+   "text": "76c63f2b212a4cd6",
+   "links": {
+    "https://www.town.onga.lg.jp/site/ekiminami/95157.html": "工事の状況 令和8年（2026年）9月",
+    "https://youtu.be/3-Zu3uW7z98?si=tXWhhjIr3cLHTukF": "【大型スーパー着工】令和8年6月 遠賀川駅の南側を見てみよう！！＜YouTubeへ移動＞",
+    "https://www.town.onga.lg.jp/site/ekiminami/69260.html": "工事の状況 令和7年（2025年）11月",
+    "https://www.youtube.com/watch?v=2BpNACCJFcM": "【モデルハウス着工】令和8年1月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=IuNZ-dTgl_Y": "【第一期引渡】令和7年9月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=wV_7FIUZZxA": "【変遷を見る】令和5年8月～令和7年7月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=mNXK6nXbAa0": "【地盤対策】令和6年11月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=7GLLiXVMmf8": "【インフラ整備】令和6年10月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=9UTzhZyFTls": "【調整池】令和6年9月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=3RCxWp8tZqs": "【みどりの広場】令和6年7月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=N7ogdUSqxA8": "【事業の資金】令和6年3月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=zn-0JbONjKw": "【事業の始まり】令和5年11月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/watch?v=9T21zMjommc": "【区画整理とは】令和5年8月 遠賀川駅の南側を見てみよう！＜YouTubeへ移動＞",
+    "https://www.youtube.com/playlist?list=PLPDfvMwNw4PX2AJrUMhKDBzGKMoq2L2L_": "遠賀川駅の南側を見てみよう！＜YouTube再生リストへ移動＞",
+    "https://www.town.onga.lg.jp/site/ekiminami/69259.html": "工事の状況 令和6年（2024年）12月",
+    "https://www.town.onga.lg.jp/site/ekiminami/69257.html": "工事の状況 令和5年（2023年）11月",
+    "https://www.town.onga.lg.jp/site/ekiminami/69253.html": "工事の状況 令和4年（2022年）6月"
+   }
+  },
+  "https://laws.e-gov.go.jp/law/343AC0000000100": {
+   "第12条の5": "b08deafa1c538cb1",
+   "第18条の2": "5ce023ca58ce506b",
+   "第7条": "ea272913eac7bcab",
+   "第9条": "22b1cd8978ba8535"
+  },
+  "https://laws.e-gov.go.jp/law/329AC0000000119": {
+   "第2条": "de7025863c65cd56",
+   "第96条": "1dd209f45f951e53"
+  },
+  "https://www.town.onga.lg.jp/life/5/19/88/": {
+   "links": {
+    "https://www.town.onga.lg.jp/site/ekiminami/": "駅のみなみに”まち”ができます",
+    "https://www.town.onga.lg.jp/soshiki/14/58797.html": "駅のみなみに”まち”ができます",
+    "https://www.town.onga.lg.jp/soshiki/27/1201.html": "遠賀町人口ビジョン及び総合戦略",
+    "https://www.town.onga.lg.jp/soshiki/12/1350.html": "開発・建築",
+    "https://www.town.onga.lg.jp/soshiki/12/1226.html": "遠賀広域都市計画総括図",
+    "https://www.town.onga.lg.jp/soshiki/27/1199.html": "遠賀町総合計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1224.html": "都市計画マスタープラン",
+    "https://www.town.onga.lg.jp/soshiki/14/17472.html": "遠賀町遠賀川駅南土地区画整理組合の設立認可",
+    "https://www.town.onga.lg.jp/soshiki/12/1225.html": "遠賀町立地適正化計画",
+    "https://www.youtube.com/playlist?list=PLPDfvMwNw4PX2AJrUMhKDBzGKMoq2L2L_": "遠賀川駅の南側を見てみよう！＜YouTube再生リストへ移動＞",
+    "https://www.town.onga.lg.jp/soshiki/50/1223.html": "遠賀町の橋梁の維持管理計画",
+    "https://www.town.onga.lg.jp/soshiki/14/1230.html": "遠賀川駅南地区まちづくり構想",
+    "https://www.town.onga.lg.jp/soshiki/14/1229.html": "駅北周辺整備事業",
+    "https://www.town.onga.lg.jp/soshiki/12/1204.html": "ひとにやさしい福祉のまちづくり基本計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1207.html": "美しいまちづくり基本計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1213.html": "遠賀町”むら”から”まち”へのフレームづくり計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1231.html": "遠賀町狭あい道路拡幅整備促進計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1232.html": "国土利用計画",
+    "https://www.town.onga.lg.jp/soshiki/12/1351.html": "小規模開発に関する協議",
+    "https://www.town.onga.lg.jp/soshiki/12/1352.html": "用途地域に関する問い合わせ",
+    "https://www.town.onga.lg.jp/soshiki/12/1353.html": "建設基準法第42条道路の確認",
+    "https://www.town.onga.lg.jp/soshiki/12/1354.html": "狭あい道路整備事業",
+    "https://www.town.onga.lg.jp/soshiki/14/20882.html": "遠賀川駅南地区の開発"
+   }
+  },
+  "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A55-2024.html": {
+   "year": 2024
+  }
+ },
+ "errors": {},
+ "period": []
+}

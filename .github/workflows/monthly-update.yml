@@ -33,13 +33,20 @@ on:
         description: "取得件数の上限（動作確認用。空なら全件）"
         required: false
         type: string
+      only_watch:
+        description: "「まちの計画」の資料の点検だけを動かす（会議録の取得と要約はしない）"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
   fetch:
+    if: ${{ !inputs.only_watch }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -137,4 +144,54 @@ jobs:
           git config user.email "noreply@github.com"
           git add state.json
           git commit -m "月次取得の記録を更新 $(date -u +%Y-%m-%d)"
+          git push
+
+  # 「まちの計画」のもとの資料（町の資料・法令・国土数値情報）と、計画の期間の点検。
+  # 変わったものがあったときだけ Issue を作る。要約の作り直しと公開は人がする。
+  # 会議録の取得が失敗した月も動かす。main への push が重ならないよう、fetch の後にする。
+  watch:
+    needs: fetch
+    if: ${{ always() && !inputs.limit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 依存をインストール
+        run: pip install -r requirements.txt
+
+      - name: 点検する
+        run: python -m pipeline.verify.watch --out /tmp/notice.md
+
+      # 記録（watch.json）より先に Issue を作る。作れなかったときは記録も残らないので、
+      # 翌月にもう一度知らせることになり、見落とさない。
+      - name: 変わったものがあれば Issue で知らせる
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f /tmp/notice.md ]; then
+            echo "知らせることはありません。"
+            exit 0
+          fi
+          title="$(head -1 /tmp/notice.md)"
+          tail -n +3 /tmp/notice.md > /tmp/notice-body.md
+          gh issue create --title "$title" --body-file /tmp/notice-body.md
+
+      - name: 点検の記録を push
+        run: |
+          if [ -z "$(git status --porcelain watch.json)" ]; then
+            echo "記録に変更はありません。"
+            exit 0
+          fi
+          git config user.name "onga-mirai-gikai-bot"
+          git config user.email "noreply@github.com"
+          git add watch.json
+          git commit -m "資料の点検の記録を更新 $(date -u +%Y-%m-%d)"
           git push

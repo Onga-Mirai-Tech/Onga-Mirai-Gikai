@@ -55,13 +55,17 @@ class Fetcher:
         if remaining > 0:
             time.sleep(remaining)
 
-    def get(self, url: str) -> Response:
+    def head(self, url: str) -> Response:
+        """中身を取らずに、更新日時や大きさだけを確かめる。間隔は get と同じ。"""
+        return self.get(url, method="HEAD")
+
+    def get(self, url: str, method: str = "GET") -> Response:
         """1件取得する。呼ぶたびに必ず間隔を空ける。"""
         last_error: Exception | None = None
 
         for attempt in range(1, MAX_ATTEMPTS + 1):
             self._wait()
-            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method=method)
             try:
                 with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as res:
                     body = res.read()

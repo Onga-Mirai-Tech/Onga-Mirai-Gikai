@@ -50,6 +50,12 @@ class TestUpdates(unittest.TestCase):
             self.assertIn(e["title"], news)
         self.assertNotIn(latest[2]["title"], news)
 
+    def test_top_mentions_the_plan_only_when_it_is_published(self):
+        with_plan = FG.strip_marks(S.render_index(make_site()))
+        self.assertIn("町が計画していること", with_plan)
+        self.assertIn('<a href="plan/">まちの計画</a>を分野ごとに', with_plan)
+        self.assertNotIn("計画", FG.strip_marks(S.render_index(make_site(plan=None))).split("<main>")[1].split("</main>")[0])
+
     def test_menu_has_the_same_links_as_the_footer(self):
         page = S.render_updates(make_site(updates=U.load()))
         navs = [re.findall(r'href="([^"]+)"', n) for n in re.findall(r"<nav .*?</nav>", page, re.S)]
