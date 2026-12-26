@@ -785,7 +785,7 @@ def render_updates(site: Site) -> str:
             '<p class="lead">機能の追加、ページの更新、会議録の追加、内容の訂正などを、新しい順に載せています。</p>')
     for year in sorted({e["on"][:4] for e in site.updates}, reverse=True):
         body += f"<h2>{year}年</h2>" + update_list([e for e in site.updates if e["on"].startswith(year)], "../")
-    body += ('<p class="meta" style="margin-top:20px">誤字の修正など、内容に関わらない小さな変更は省いています。'
+    body += ('<p class="meta mt-20">誤字の修正など、内容に関わらない小さな変更は省いています。'
              f'プログラムのすべての変更は<a href="{SOURCE_URL}">ソースコード（GitHub）</a>で見られます。</p>')
     return page(site, title="更新履歴", body=body, depth=1,
                 description="みらい議会＠遠賀町の、機能の追加やページの更新、会議録の追加などの記録です。")
@@ -1071,7 +1071,7 @@ def bill_origin(site: Site, bill: dict) -> str:
 
 def plan_note(site: Site, extra: str = "") -> str:
     on = month_label(site.plan["generated_at"])
-    return (f'<div class="ai"><p class="tag" style="margin:0">{PLAN_NOTE}'
+    return (f'<div class="ai note"><p class="tag">{PLAN_NOTE}'
             f'{"<br>" + extra if extra else ""}<br>要約の作成：{on}時点の資料による</p></div>')
 
 
@@ -1119,10 +1119,10 @@ def render_plan_top(site: Site) -> str:
         + "<h1>まちの計画</h1>"
         + '<p class="lead">町が何を課題とし、何に取り組むとしているかを、町の計画から分野ごとにまとめています。</p>'
         + plan_note(site, PLAN_PERIOD)
-        + '<div style="height:10px"></div>'
+        + '<div class="gap"></div>'
         + '<div class="ai"><p class="tag">AI要約</p>'
         f'<p>{esc_text(p["town_plan"]["text"])}</p>{plan_sources(site, p["town_plan"]["src"])}</div>'
-        + '<p class="meta" style="margin-top:14px">分野の分け方・名前・順番は、町の総合計画のとおりです。このサイトで分類したものではありません。</p>'
+        + '<p class="meta mt-14">分野の分け方・名前・順番は、町の総合計画のとおりです。このサイトで分類したものではありません。</p>'
     )
     for n, (goal, fields) in enumerate(goals, 1):
         label = f"基本目標{n}" if n < len(goals) else "横断的目標"
@@ -1154,7 +1154,7 @@ def render_plan_field(site: Site, field: dict, texts: list[str]) -> str:
         + plan_note(site, PLAN_PERIOD)
     )
     if any(q.get("focus") for x in items for q in x["policies"]):
-        body += ('<p class="meta" style="margin-top:12px"><span class="focus" style="margin-left:0">重点</span> '
+        body += ('<p class="meta mt-12"><span class="focus first">重点</span> '
                  "は、町が計画の中で重点テーマに当たるとしている取り組みです。</p>")
     if len(items) > 1:
         body += '<nav class="chips toc" aria-label="このページの内容">' + "".join(
@@ -1169,10 +1169,10 @@ def render_plan_field(site: Site, field: dict, texts: list[str]) -> str:
             + plan_box(site, x["policies"], refs=[["kihon", x["page"] + 1]])
         )
         if field["slug"] == "toshi-kiban" and x["slug"] == "kaihatsu":
-            body += ('<a class="card" style="margin-top:10px" href="../toshi/"><span class="t">都市計画のページ</span>'
+            body += ('<a class="card mt-10" href="../toshi/"><span class="t">都市計画のページ</span>'
                      '<span class="s">都市計画マスタープランや遠賀川駅南のまちづくりを、もう少しくわしくまとめています</span></a>')
         body += plan_search(x["name"], texts)
-    body += ('<p class="meta" style="margin-top:26px">検索の結果は、そのことばを含む一般質問と議案（AI要約を含む）です。'
+    body += ('<p class="meta mt-26">検索の結果は、そのことばを含む一般質問と議案（AI要約を含む）です。'
              "別の書き方をしたものは出ません。</p>"
              '<h2>ほかの分野</h2><nav class="chips" aria-label="ほかの分野">'
              + "".join(f'<a class="chip" href="../{f["slug"]}/">{esc_text(f["name"])}</a>'
@@ -1300,7 +1300,7 @@ def render_plan_toshi(site: Site) -> str:
         + '<h2 id="ask">土地のことを調べるには</h2>'
         '<div class="referral"><b>このページでは、個別の土地の用途地域や建築の条件は調べられません。</b><br>'
         "必ず町の窓口（都市計画課 都市計画係）でご確認ください。</div>"
-        + '<div style="height:10px"></div>' + plan_box(site, p["ask"])
+        + '<div class="gap"></div>' + plan_box(site, p["ask"])
         + '<h2>使った資料</h2><div class="prose"><ul>'
         + "".join(f'<li><a href="{html.escape(x["url"])}">{esc_text(x["label"])}</a></li>' for x in p["sources"].values())
         + (f'<li><a href="{site.plan_map["source"]}" target="_blank" rel="noopener">国土数値情報 都市計画決定情報データ 2024年度版（国土交通省）</a></li>'

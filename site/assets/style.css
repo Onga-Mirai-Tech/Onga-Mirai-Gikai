@@ -543,3 +543,16 @@ h2[id] { scroll-margin-top: 64px; }
 #mz-9:checked ~ .fig .zone:not(.z9),
 #mz-10:checked ~ .fig .zone:not(.z10),
 #mz-11:checked ~ .fig .zone:not(.z11) { opacity: .18; }
+
+/* ---- 余白の調整 ----
+ * HTML に style="" で書くと、本番のセキュリティ設定（CSP の style-src 'self'）に止められて効かない。
+ * 手元のプレビューでは効いてしまい気づけないので、必ずここに書く（pipeline/tests/test_inline_style.py）。
+ */
+.ai.note .tag { margin: 0; }
+.focus.first { margin-left: 0; }
+.gap { height: 10px; }
+.mt-10 { margin-top: 10px; }
+.mt-12 { margin-top: 12px; }
+.mt-14 { margin-top: 14px; }
+.mt-20 { margin-top: 20px; }
+.mt-26 { margin-top: 26px; }
