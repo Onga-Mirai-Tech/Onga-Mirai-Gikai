@@ -1,6 +1,6 @@
 {
  "_readme": "pipeline/verify/watch.py の記録。手で書き換えない。",
- "checked_on": "2026-12-26",
+ "checked_on": "2027-01-02",
  "seen": {
   "https://www.town.onga.lg.jp/uploaded/attachment/4875.pdf": {
    "modified": "Tue, 31 Mar 2026 05:35:34 GMT",
@@ -178,5 +178,7 @@
   }
  },
  "errors": {},
- "period": []
+ "period": [
+  "2027-03-31:near"
+ ]
 }
