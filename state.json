@@ -1,5 +1,5 @@
 {
-  "last_checked_at": "2026-12-14T00:05:44+09:00",
+  "last_checked_at": "2027-01-02T07:37:53+09:00",
   "fetched": [
     {
       "url": "https://www.town.onga.lg.jp/uploaded/attachment/10205.pdf",
@@ -1306,16 +1306,16 @@
     {
       "url": "https://www.town.onga.lg.jp/site/gikai/81800.html",
       "path": "data/raw/kekka/_pages/81800.html",
-      "sha256": "5bcb489f0fb63bcee61e72f52f333d64e91bceea5dc5390ba8337ddad3435e41",
-      "bytes": 21946,
-      "fetched_at": "2026-12-14T00:05:32+09:00"
+      "sha256": "49385225e6256936f34936c024625a77bce93ae70aac4722e79eaef7afd812a3",
+      "bytes": 22040,
+      "fetched_at": "2027-01-02T07:37:45+09:00"
     },
     {
       "url": "https://www.town.onga.lg.jp/site/gikai/list20-65.html",
       "path": "data/raw/kekka/_pages/index.html",
-      "sha256": "a16ccab8b2120196498055eb19bbec21f7199932b644a528f30dc58896d635a6",
-      "bytes": 21689,
-      "fetched_at": "2026-12-14T00:05:29+09:00"
+      "sha256": "06161faaa01eb6cf26e4fc0388d5e82d1806ff35d46c25cec3a4f7174cca1e67",
+      "bytes": 21783,
+      "fetched_at": "2027-01-02T07:37:41+09:00"
     },
     {
       "url": "https://www.town.onga.lg.jp/uploaded/attachment/10413.pdf",
@@ -2041,16 +2041,16 @@
     {
       "url": "https://www.town.onga.lg.jp/site/gikai/83670.html",
       "path": "data/raw/tsukokusho/_pages/83670.html",
-      "sha256": "52b74387f8fb041d33c07170faf8b68f142d73636eb12afa507d4c521a7d9eeb",
-      "bytes": 21832,
-      "fetched_at": "2026-12-14T00:05:40+09:00"
+      "sha256": "461967bb7a41a7a320b388844bd6d07799676e90781ae95c9052ea08cc28b50f",
+      "bytes": 21926,
+      "fetched_at": "2027-01-02T07:37:53+09:00"
     },
     {
       "url": "https://www.town.onga.lg.jp/site/gikai/list20-62.html",
       "path": "data/raw/tsukokusho/_pages/index.html",
-      "sha256": "91eed6edba058f5e3fa7c36692ac0c47537f8166f37ff42dbd24a59179184809",
-      "bytes": 21510,
-      "fetched_at": "2026-12-14T00:05:36+09:00"
+      "sha256": "77984b530d9579476a5c667db38e9ee1d92c413f872d304893de36ce549985bc",
+      "bytes": 21604,
+      "fetched_at": "2027-01-02T07:37:49+09:00"
     },
     {
       "url": "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe?ACT=203&FINO=1&HATSUGENMODE=1&HYOUJIMODE=0&STYLE=0",
@@ -5424,7 +5424,14 @@
       "path": "data/raw/voices/_list/kgtp1-2026.html",
       "sha256": "36ab5b130d53593e05b7418a09fded4d95ccf0a00e066503d7590f0588cae6fe",
       "bytes": 13365,
-      "fetched_at": "2026-12-14T00:05:20+09:00"
+      "fetched_at": "2027-01-02T07:37:28+09:00"
+    },
+    {
+      "url": "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe?ACT=100&KENSAKU=0&SORT=0&KTYP=0,1,2,3&KGTP=1&YEAR=2027",
+      "path": "data/raw/voices/_list/kgtp1-2027.html",
+      "sha256": "7f0297a65cbae31ffb1009a9976ef1ba9fd3e9baa6fa5fff026501f8db0915f1",
+      "bytes": 5731,
+      "fetched_at": "2027-01-02T07:37:32+09:00"
     },
     {
       "url": "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe?ACT=100&KENSAKU=0&SORT=0&KTYP=0,1,2,3&KGTP=2&YEAR=2005",
@@ -5578,7 +5585,14 @@
       "path": "data/raw/voices/_list/kgtp2-2026.html",
       "sha256": "c57fb38aa507c116ce295222254ca4f1816f68ac6a4b715af370bfd3c7bde393",
       "bytes": 8449,
-      "fetched_at": "2026-12-14T00:05:28+09:00"
+      "fetched_at": "2027-01-02T07:37:36+09:00"
+    },
+    {
+      "url": "https://onga.gijiroku.com/gikai/voices/cgi/voiweb.exe?ACT=100&KENSAKU=0&SORT=0&KTYP=0,1,2,3&KGTP=2&YEAR=2027",
+      "path": "data/raw/voices/_list/kgtp2-2027.html",
+      "sha256": "9eed6af665ebdfd67fd2eed89f46be7d47314d9066b0138bce92fcd03a29bb80",
+      "bytes": 5730,
+      "fetched_at": "2027-01-02T07:37:40+09:00"
     }
   ]
 }
