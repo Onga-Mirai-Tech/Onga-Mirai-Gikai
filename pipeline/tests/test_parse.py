@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 from datetime import date
 
@@ -109,6 +110,18 @@ class TestVoices(unittest.TestCase):
         second = parse_schedule_list(VOICES_LIST, kgtp=1)[1]
         self.assertEqual(second.fino, 458)
         self.assertEqual(second.issue_no, 2)
+
+    def test_parse_schedule_list_reads_onclick_links(self):
+        # 移転先（onga.gijiroku.com、2026-12）では、リンクが HREF ではなく onClick に入っている
+        moved = re.sub(r'HREF="(voiweb\.exe\?ACT=200[^"]+)" TARGET="HLD_WIN"',
+                       r"""HREF="javascript:;"  TARGET="HLD_WIN" onClick="winopen('\1');\"""", VOICES_LIST)
+        self.assertEqual(moved.count("winopen("), 3)
+        self.assertEqual(parse_schedule_list(moved, kgtp=1), parse_schedule_list(VOICES_LIST, kgtp=1))
+
+    def test_parse_schedule_list_does_not_pass_silently_when_unreadable(self):
+        with self.assertRaises(ValueError):
+            parse_schedule_list(VOICES_LIST.replace("voiweb.exe?ACT=200", "new.cgi?ACT=200"), kgtp=1)
+        self.assertEqual(parse_schedule_list("<html>0件の日程がヒットしました。</html>", kgtp=1), [])
 
     def test_parse_schedule_list_dedupes(self):
         doubled = VOICES_LIST + VOICES_LIST

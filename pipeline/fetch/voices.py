@@ -47,10 +47,13 @@ FIRST_YEAR = 2019
 ERA_BASE = {"S": 1925, "H": 1988, "R": 2018}
 
 # 一覧の1行。会議名 + ACT=200リンク（そのテキストが「06月04日-01号」）。
+# リンクは、旧サーバーでは HREF に、移転先（2026-12）では onClick の winopen('…') に入っている。
 _ROW_RE = re.compile(
-    r"</A>\s*([^,<>]+?)\s*,\s*<A\s+HREF=\"(voiweb\.exe\?ACT=200[^\"]+)\"[^>]*>([^<]+)</A>",
+    r"</A>\s*([^,<>]+?)\s*,\s*<A\s[^>]*?[\"'](voiweb\.exe\?ACT=200[^\"']+)[\"'][^>]*>([^<]+)</A>",
     re.IGNORECASE,
 )
+# 読み取り漏れの確認用。リンクの書き方によらず、画面に出ている「会議名,…06月04日-01号」を数える。
+_SHOWN_RE = re.compile(r"</A>\s*([^,<>]+?)\s*,\s*<A\s[^>]*>([^<]*月[^<]*日-[^<]*号)", re.IGNORECASE)
 _HIT_RE = re.compile(r"(\d+)\s*件の日程")
 _UNID_RE = re.compile(r"^K_([SHR])(\d{2})(\d{2})(\d{2})(\d{4})(\d)$")
 
@@ -119,7 +122,11 @@ def parse_hit_count(page: str) -> int | None:
 
 
 def parse_schedule_list(page: str, kgtp: int) -> list[Schedule]:
-    """年一覧のHTMLから、その年の日程を取り出す。"""
+    """年一覧のHTMLから、その年の日程を取り出す。
+
+    一覧に載っている日程を読み取れないときは ValueError。黙って0件にすると、
+    新しい会議録が出ても気づけない（2026-12 の移転で実際に起きた）。
+    """
     schedules: list[Schedule] = []
     seen: set[str] = set()
 
@@ -133,7 +140,7 @@ def parse_schedule_list(page: str, kgtp: int) -> list[Schedule]:
             held_on = unid_to_date(unid)
             month, day, issue_no = parse_issue_label(html.unescape(label))
         except ValueError:
-            # 形式が想定外のものは拾わない。取りこぼしは件数の突き合わせで気づける。
+            # 形式が想定外のものは拾わない。取りこぼしは下の突き合わせで気づける。
             continue
         if (held_on.month, held_on.day) != (month, day):
             # UNIDの日付と表示の日付が食い違うのは、こちらの読み違いを意味する。
@@ -151,6 +158,9 @@ def parse_schedule_list(page: str, kgtp: int) -> list[Schedule]:
             )
         )
 
+    shown = len(set(_SHOWN_RE.findall(page)))
+    if len(schedules) != shown:
+        raise ValueError(f"一覧に{shown}件あるのに{len(schedules)}件しか読み取れない。一覧の書き方が変わった可能性がある")
     return schedules
 
 
