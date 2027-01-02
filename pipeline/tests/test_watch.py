@@ -58,7 +58,7 @@ class TestWatch(unittest.TestCase):
         self.assertEqual((state, notes), (self.state, []))
 
     def test_every_source_is_watched(self):
-        want = {x["url"] for x in PLAN["sources"].values()} | {W.TOWN_PLAN_URL, W.SOURCE_PAGE}
+        want = {x["url"] for x in PLAN["sources"].values()} | {W.TOWN_PLAN_URL, W.SOURCE_PAGE, W.COMMENTS[1]}
         self.assertEqual(set(self.state["seen"]), want)
 
     def test_new_plan_is_reported_once(self):

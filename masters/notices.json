@@ -1,0 +1,54 @@
+{
+  "_readme": "町公式HPの議会日程と意見募集。pipeline/fetch/notices.py が書く。手で直しても、次の確認で町のページの内容に戻る。",
+  "checked_on": "2027-01-02",
+  "sessions": [
+    {
+      "name": "12月定例会",
+      "url": "https://www.town.onga.lg.jp/site/gikai/96732.html",
+      "days": [
+        {
+          "on": "2026-12-15",
+          "time": "9時30分"
+        },
+        {
+          "on": "2026-12-17",
+          "time": "9時30分"
+        },
+        {
+          "on": "2026-12-18",
+          "time": "9時30分"
+        },
+        {
+          "on": "2026-12-23",
+          "time": "9時30分"
+        }
+      ]
+    }
+  ],
+  "comments": [
+    {
+      "name": "第6次遠賀町総合計画後期基本計画",
+      "url": "https://www.town.onga.lg.jp/soshiki/27/96295.html",
+      "until": "2027-01-15",
+      "time": "17時15分"
+    },
+    {
+      "name": "第2次遠賀町環境基本計画（中間見直し）",
+      "url": "https://www.town.onga.lg.jp/soshiki/36/96473.html",
+      "until": "2027-01-15",
+      "time": "17時15分"
+    },
+    {
+      "name": "第2期遠賀町健康増進計画",
+      "url": "https://www.town.onga.lg.jp/soshiki/44/96854.html",
+      "until": "2027-01-15",
+      "time": "17時15分"
+    },
+    {
+      "name": "第1期遠賀町福祉総合計画",
+      "url": "https://www.town.onga.lg.jp/soshiki/45/96472.html",
+      "until": "2027-01-15",
+      "time": "17時15分"
+    }
+  ]
+}

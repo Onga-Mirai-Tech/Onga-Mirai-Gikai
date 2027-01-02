@@ -4,7 +4,7 @@
 （総合計画のPDFは見出しの文字情報が壊れていて、画像を見て書き取る必要があるため）。
 
 見るもの:
-  1. 町のページ（plan.json の sources と、都市計画の一覧）の本文と、載っているリンク
+  1. 町のページ（plan.json の sources と、都市計画・パブリックコメントの一覧）の本文と、載っているリンク
   2. PDF が差し替えられていないか（ダウンロードはせず、更新日時と大きさだけを見る）
   3. 引いている法令の条文が変わっていないか
   4. 総合計画の期間の終わりが近いか、過ぎたか
@@ -21,23 +21,24 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import html
 import json
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urljoin
 
 from pipeline.build.plan_map import SOURCE_PAGE
 from pipeline.build.site import TOWN_PLAN_URL
 from pipeline.common.http import FetchError, Fetcher
+from pipeline.common.town_page import page_main
 from pipeline.verify import plan as V
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "watch.json"
 JST = timezone(timedelta(hours=9))
 INDEX = "都市計画の一覧（町の公式HP）"
+# 次の計画の案は、計画のページより先にここへ載る（2027-01-02 に見落としに気づいて追加）
+COMMENTS = ("パブリックコメントの一覧（町の公式HP）", "https://www.town.onga.lg.jp/life/5/19/160/")
 MAP_NAME = "国土数値情報 都市計画決定情報データ"
 RETRY_MONTHS = 2  # 続けてこの回数つながらなかったら知らせる（一時的な不調では知らせない）
 
@@ -53,18 +54,6 @@ HEADS = {"plan": "総合計画", "period": "計画の期間", "town": "町の資
 
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
-
-
-def page_main(raw: str, base: str) -> tuple[str, dict[str, str]]:
-    """町のページの本文と、その中のリンク（URL → 名前）。更新日や関連情報は含めない。"""
-    m = re.search(r'<div id="main_body"[^>]*>(.*?)<div id="(?:section_footer|content_footer|sidebar|footer)', raw, re.S)
-    if not m:
-        raise ValueError("本文が見つからない")
-    body = re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", "", m[1], flags=re.S)
-    plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
-    links = {urljoin(base, html.unescape(u)): plain(t)
-             for u, t in re.findall(r'<a\b[^>]*href="([^"#]+)"[^>]*>(.*?)</a>', body, re.S)}
-    return plain(body), {u: t for u, t in links.items() if t}
 
 
 def safe(text: str) -> str:
@@ -166,6 +155,7 @@ def run(plan: dict, state: dict, fetcher, today: date) -> tuple[dict, list[tuple
         else:
             guard(name, url, watch_page, name, url, "plan" if sid == "sougou" else "town")
     guard(INDEX, TOWN_PLAN_URL, watch_page, INDEX, TOWN_PLAN_URL, "town", True)
+    guard(*COMMENTS, watch_page, *COMMENTS, "town", True)
 
     def watch_map() -> None:
         using = int(re.search(r"-(\d{4})\.html$", SOURCE_PAGE)[1])

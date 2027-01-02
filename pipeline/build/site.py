@@ -35,6 +35,7 @@ from pipeline.build import furigana as FG
 from pipeline.build import plan_map as PM
 from pipeline.build import updates as U
 from pipeline.common.http import decode_cp932
+from pipeline.fetch import notices as N
 from pipeline.fetch.voices import unid_to_date
 from pipeline.parse import transcript as T
 from pipeline.verify.plan import is_verified as plan_is_verified
@@ -178,6 +179,8 @@ class Site:
     plan_map: dict | None = None
     # 更新履歴（新しい順）
     updates: list[dict] | tuple = ()
+    # 町のお知らせ（議会日程・意見募集。masters/notices.json）
+    notices: dict | None = None
 
     def voices_url(self, unid: str, huid: int | None = None) -> str:
         f = self.fino.get(unid)
@@ -215,6 +218,7 @@ def open_sources_in_new_tab(html_text: str) -> str:
 # ちらつきを防ぐ（本文を描く前に <html> に印を付ける）。
 FURIGANA_JS = Path(__file__).resolve().parents[2] / "site" / "assets" / "furigana.js"
 MENU_JS = FURIGANA_JS.with_name("menu.js")
+DATES_JS = FURIGANA_JS.with_name("dates.js")
 
 
 def page(site: Site, *, title: str, body: str, depth: int, description: str = "",
@@ -746,7 +750,7 @@ def render_index(site: Site) -> str:
         head
         + f'<p class="lead">{esc_text(coverage_label(site))}{lead}'
         "それより前の会議録は、遠賀町議会の会議録検索システムでご覧になれます。</p>"
-        + latest_updates(site) +
+        + upcoming(site) + latest_updates(site) +
         '<h2>さがす</h2><div class="chips">'
         '<a class="chip" href="meetings/">定例会・臨時会</a>'
         '<a class="chip" href="members/">議員の発言</a>'
@@ -759,6 +763,81 @@ def render_index(site: Site) -> str:
     )
     return page(site, title="トップ", body=body, depth=0,
                 description=about)
+
+
+def today_jst() -> date:
+    return datetime.now(timezone(timedelta(hours=9))).date()
+
+
+def day_label(on: str, time: str = "") -> str:
+    d = date.fromisoformat(on)
+    return f"{d.month}月{d.day}日（{'月火水木金土日'[d.weekday()]}）" + time
+
+
+def dates_script(root: str) -> str:
+    return f'<script src="{root}assets/dates.js?v={css_version(str(DATES_JS))}"></script>'
+
+
+def open_comments(site: Site, today: date | None = None) -> list[dict]:
+    now = (today or today_jst()).isoformat()
+    return [c for c in (site.notices or {}).get("comments", []) if c["until"] >= now]
+
+
+def upcoming(site: Site, today: date | None = None) -> str:
+    """トップの「これからの予定」。次の議会日程と、町の意見募集。
+
+    町のページにある名前と日付だけを載せ、傍聴や意見の提出を勧める言葉は入れない。
+    公開したあとに過ぎた日は dates.js が隠す。
+    """
+    if not site.notices:
+        return ""
+    now = (today or today_jst()).isoformat()
+    regular = "定例会は毎年3月、6月、9月、12月に開かれます。"
+    rows = ended = ""
+    for s in site.notices["sessions"]:
+        days = [d for d in s["days"] if d["on"] >= now]
+        if s["days"] and not days:
+            continue
+        name = f'<a href="{s["url"]}">{esc_text(s["name"])}</a>'
+        if not days:
+            rows += f"<p>{name}<br>日にちは、町のページでご確認ください。</p>"
+            continue
+        last = days[-1]["on"]
+        rows += (f'<div data-until="{last}"><p>{name}（本会議）</p><ul class="days">'
+                 + "".join(f'<li data-until="{d["on"]}"><time datetime="{d["on"]}">'
+                           f'{day_label(d["on"], " " + d["time"] + "から" if "time" in d else "")}</time></li>' for d in days)
+                 + '</ul><p class="aside">日程は変わることがあります。</p></div>')
+        after = (date.fromisoformat(last) + timedelta(days=1)).isoformat()
+        ended = (f'<p data-from="{after}" hidden>{esc_text(s["name"])}の日程は終わりました。'
+                 f"次の日程は、町の議会日程のページでご確認ください。{regular}</p>")
+    if not rows:
+        rows = (f'<p>次の日程は、まだ町のホームページに出ていません（{month_label(site.notices["checked_on"])}時点）。<br>{regular}</p>')
+    council = (f"<dt>次の議会日程</dt><dd>{rows}{ended}"
+               f'<p class="links"><a href="{N.SESSIONS}">議会日程</a><a href="{N.GUIDE}">傍聴案内</a>'
+               f'<a href="{N.LIVE}">議会Live中継</a><span class="ext">（町の公式HP）</span></p></dd>')
+    comments = open_comments(site, today)
+    notice = ""
+    if comments and site.plan:
+        last = max(c["until"] for c in comments)
+        notice = (f'<div data-until="{last}"><dt>町の意見募集</dt><dd><p><a href="plan/#iken">計画の案など{len(comments)}件</a>'
+                  f'（{day_label(min(c["until"] for c in comments))}{"" if len({c["until"] for c in comments}) == 1 else "から順に"}締め切り）</p></dd></div>')
+    return ('<section class="news" aria-labelledby="upcoming"><p class="head"><b id="upcoming">これからの予定</b></p>'
+            f"<dl><div>{council}</div>{notice}</dl></section>" + dates_script("./"))
+
+
+def comment_list(site: Site, today: date | None = None) -> str:
+    """まちの計画の入口に出す、町の意見募集。名前・期限・町のページへのリンクだけ。案の要約はしない。"""
+    comments = open_comments(site, today)
+    if not comments:
+        return ""
+    rows = "".join(
+        f'<li data-until="{c["until"]}"><a href="{c["url"]}">{esc_text(c["name"])}</a>'
+        f'<time datetime="{c["until"]}">{day_label(c["until"], " " + c["time"] if c["time"] else "")}まで</time></li>'
+        for c in comments)
+    return (f'<section class="news iken" id="iken" aria-labelledby="iken-h" data-until="{max(c["until"] for c in comments)}">'
+            '<p class="head"><b id="iken-h">町が意見を募集しているもの</b></p>'
+            f'<ul>{rows}</ul><p class="aside">町の公式HPへのリンクです。対象になる人や提出のしかたは、町のページでご確認ください。'
+            "このページの要約は、いまの計画によるもので、募集中の案の内容は含みません。</p></section>" + dates_script("../"))
 
 
 def latest_updates(site: Site) -> str:
@@ -1138,6 +1217,7 @@ def render_plan_top(site: Site) -> str:
         + "<h1>まちの計画</h1>"
         + '<p class="lead">町が何を課題とし、何に取り組むとしているかを、町の計画から分野ごとにまとめています。</p>'
         + plan_note(site, plan_period(site.plan))
+        + comment_list(site)
         + '<div class="gap"></div>'
         + '<div class="ai"><p class="tag">AI要約</p>'
         f'<p>{esc_text(p["town_plan"]["text"])}</p>{plan_sources(site, p["town_plan"]["src"])}</div>'
@@ -1860,7 +1940,8 @@ def build(root: Path, out: Path, since: date, limit_meetings: int | None) -> Sit
                 current_members=current_members, summaries=summaries, kekka=kekka,
                 furigana=furigana, plan=load_plan(root),
                 plan_map=PM.load(root / "masters" / "plan_map.json"),
-                updates=U.load(root / "masters" / "updates.json"))
+                updates=U.load(root / "masters" / "updates.json"),
+                notices=N.load(root / "masters" / "notices.json"))
 
 
 def main(argv: list[str] | None = None) -> int:

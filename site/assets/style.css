@@ -426,6 +426,21 @@ h2[id] { scroll-margin-top: 64px; }
 .news li { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 5px 0; }
 .news time { flex: none; font-size: 12px; line-height: 1.95; color: var(--muted); }
 
+/* これからの予定（議会日程・意見募集）。日付が主役なので、更新の日付より濃くする */
+.news dl { margin: 0; }
+.news dl > div { padding: 5px 0; }
+.news dl > div + div { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 10px; }
+.news dt { font-family: var(--round); font-size: 12.5px; color: var(--muted); }
+.news dd { margin: 2px 0 0; }
+.news dd p { margin: 0; }
+.news .days li { padding: 1px 0; }
+.news .days time, .iken time { font-size: 13.5px; line-height: 1.7; color: var(--ink); }
+.news .aside { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.news .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; font-size: 12.5px; margin-top: 6px; }
+.iken { margin: 14px 0 0; }
+.iken li { flex-direction: column; }
+[hidden] { display: none !important; }
+
 /* ---- ヘッダーのメニュー ----
  * 中身はフッターの案内と同じ。<details> なので、JavaScript が動かなくても開ける。
  */

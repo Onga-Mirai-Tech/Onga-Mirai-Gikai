@@ -1,0 +1,81 @@
+name: notices
+
+# 町のお知らせ（議会日程・意見募集）を週2回確かめ、変わったときだけ確認用の PR を作る。
+# 議会日程は開会の1週間ほど前に出ることがあり、月次更新では間に合わないため別にしている。
+# 公開はしない。人が PR を確かめてマージすると deploy.yml が公開する。
+# 町公式HPへのアクセスは1回に3〜10件、3秒以上の間隔。
+
+on:
+  schedule:
+    # 火・金 03:00 JST（= 月・木 18:00 UTC）
+    - cron: "0 18 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: notices
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 依存をインストール
+        run: pip install -r requirements.txt
+
+      - name: 町のお知らせを読む
+        run: |
+          set -o pipefail
+          python -m pipeline.fetch.notices | tee /tmp/notices.log
+
+      # まだマージしていない PR があれば、そのブランチを新しい内容で置き換える（PR を増やさない）。
+      - name: 変わっていれば PR を作る
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain masters/notices.json)" ]; then
+            echo "変更はありません。"
+            exit 0
+          fi
+          if python -m unittest discover -s pipeline/tests -t .; then
+            result="すべて通りました。"
+          else
+            result="**失敗しました。マージせず、Actions の記録を確認してください。**"
+          fi
+          git config user.name "onga-mirai-gikai-bot"
+          git config user.email "noreply@github.com"
+          git checkout -b update/notices
+          git add masters/notices.json
+          git commit -m "町のお知らせを更新 $(date -u +%Y-%m-%d)"
+          git push --force origin update/notices
+          {
+            echo "町の公式HPの「議会日程」か「パブリックコメント」が変わりました。マージすると、トップと「まちの計画」の表示が変わります。"
+            echo
+            echo "## 載せる内容"
+            echo
+            tail -n +2 /tmp/notices.log
+            echo
+            echo "リンク先の町のページで、名前と日付を確かめてください。"
+            echo
+            echo "## テスト"
+            echo
+            echo "$result"
+            echo
+            echo "---"
+            echo "確認してマージすると本番へ反映されます。"
+          } > /tmp/pr-body.md
+          if [ -n "$(gh pr list --head update/notices --state open --json number -q '.[].number')" ]; then
+            gh pr edit update/notices --body-file /tmp/pr-body.md
+          else
+            gh pr create --head update/notices --title "町のお知らせを更新（議会日程・意見募集）" --body-file /tmp/pr-body.md
+          fi

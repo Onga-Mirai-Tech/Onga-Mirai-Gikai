@@ -98,6 +98,7 @@ python -m unittest discover -s pipeline/tests -t .
 | ワークフロー | いつ | 何をするか |
 |---|---|---|
 | `monthly-update.yml` | 毎月2日 深夜／手元の取得のあと | 町HPのPDFの取得 → 整形 → 要約を Batch API に投入（会議録の取得は手元。下記） |
+| `notices.yml` | 火・金 未明 | 町HPの議会日程と意見募集を確かめ、変わっていれば **Pull Request を作る** |
 | `summarize-collect.yml` | 3時間おき | 要約が揃っていれば照合 → ビルド → プレビュー反映 → **Pull Request を作る** |
 | `deploy.yml` | main への push | 本番へ反映 |
 | `test.yml` | push・PR | テスト |
@@ -125,6 +126,7 @@ python -m unittest discover -s pipeline/tests -t .
 | `masters/plan.json` | 「まちの計画」の説明文と原典。無ければページは作られない |
 | `masters/plan_map.json` | 都市計画のページの地図。国土数値情報（都市計画決定情報データ、国土交通省、CC BY 4.0）を加工したもの |
 | `watch.json` | もとの資料の点検の記録（月次更新が書く） |
+| `masters/notices.json` | 議会日程と町の意見募集（`notices` ワークフローが書く） |
 | `masters/updates.json` | サイトの更新履歴。会議録の追加は月次更新が自動で足す |
 | `masters/furigana.json` | 地名など、ふりがなを付ける固有名詞の読み（人が確かめたもの） |
 | `.github/workflows/*.yml` | データ用リポジトリの名前 |
